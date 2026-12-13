@@ -16,6 +16,11 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        $schedule->command('school:points-sync')
+            ->everyThirtyMinutes()
+            ->withoutOverlapping(30)
+            ->appendOutputTo(storage_path('logs/school-points-sync.log'));
+
         $schedule->command('school:audit-prune')
             ->monthlyOn(1, '02:17')
             ->withoutOverlapping(60)
