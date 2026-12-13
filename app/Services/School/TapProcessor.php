@@ -22,6 +22,7 @@ use Throwable;
 
 /**
  * Logika satu tap kartu di perangkat mode GERBANG (absensi harian masuk/pulang).
+ * Tap di perangkat mode KEGIATAN diteruskan ke ActivityService::handleTap() (tahap S5a).
  * Dipakai untuk tap online (jam = sekarang) maupun tap dari antrean offline ESP32
  * (jam = saat kartu ditempel).
  *
@@ -46,7 +47,7 @@ class TapProcessor
     /** Kode yang berarti tap ini "berhasil dicatat" (dipakai untuk jeda tap ganda). */
     public const KODE_TERCATAT = ['OK_MASUK', 'OK_PULANG', 'SUDAH_MASUK', 'SUDAH_PULANG', 'MASUK_DIPERBARUI', 'PULANG_DIPERBARUI', 'BELUM_MASUK', 'PULANG_TERTUNDA_DITERAPKAN'];
 
-    public function __construct(private RfidCardService $kartu)
+    public function __construct(private RfidCardService $kartu, private ActivityService $kegiatan)
     {
     }
 
@@ -124,8 +125,12 @@ class TapProcessor
         $log->cardable_type = $kartu->cardable_type;
         $log->cardable_id   = $kartu->cardable_id;
 
+        if ($alat->mode === 'kegiatan') {
+            return $this->kegiatan->handleTap($alat, $orang, $t, $offline, $log);
+        }
+
         if ($alat->mode !== 'gerbang') {
-            return $this->gagal(422, 'MODE_BELUM_DIDUKUNG', "Mode {$alat->mode} belum aktif (tahap S5)", ['name' => $orang->name]);
+            return $this->gagal(422, 'MODE_BELUM_DIDUKUNG', "Mode {$alat->mode} belum aktif (tahap S5b)", ['name' => $orang->name]);
         }
 
         if ($orang instanceof Student) {

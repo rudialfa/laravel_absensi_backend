@@ -295,7 +295,7 @@ class SchoolTestS2 extends Command
         $this->cek(DeviceTap::forSchool($b)->count() === 1 && (int) DeviceTap::forSchool($b)->value('company_id') === $b,
             '6.2 Tap di perangkat B tercatat sebagai milik sekolah B');
         $h = $this->online($kegiatan, 'A1000001', '2026-12-15 08:00');
-        $this->cek($h['code'] === 'MODE_BELUM_DIDUKUNG', '6.3 Perangkat mode kegiatan -> belum diproses (tahap S5)', $this->ringkas($h));
+        $this->cek($h['code'] === 'TIDAK_ADA_KEGIATAN', '6.3 Perangkat mode kegiatan tanpa kegiatan berjalan -> TIDAK_ADA_KEGIATAN (S5a)', $this->ringkas($h));
         $h = $this->online($mati, 'A1000001', '2026-12-15 08:00');
         $this->cek($h['code'] === 'DEVICE_INACTIVE', '6.4 Perangkat nonaktif -> DEVICE_INACTIVE', $this->ringkas($h));
         $siswa[5]->markLeft('lulus', Carbon::parse('2026-12-14'));
