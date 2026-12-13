@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Pengajuan izin/sakit siswa. Dibuat & diputuskan lewat App\Services\School\LeaveRequestService. */
 class StudentLeaveRequest extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     public const TYPES = ['izin', 'sakit'];
 

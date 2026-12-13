@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 class RfidCard extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     public const STATUS = ['aktif', 'hilang', 'rusak', 'nonaktif'];
 

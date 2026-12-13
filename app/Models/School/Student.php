@@ -2,7 +2,9 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
+use App\Models\School\Concerns\BiodataSiswa;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +23,7 @@ use LogicException;
  */
 class Student extends Model
 {
-    use BelongsToSchool, SoftDeletes;
+    use Auditable, BelongsToSchool, BiodataSiswa, SoftDeletes;
 
     public const STATUS = ['aktif', 'lulus', 'pindah', 'keluar', 'nonaktif'];
 

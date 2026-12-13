@@ -10,15 +10,19 @@ use ZipArchive;
  * Pembaca file tabel sederhana TANPA library tambahan: .csv (pemisah ; , atau tab) dan .xlsx (sheet pertama).
  *
  * Hasil: ['header' => [kolom...], 'rows' => [['_baris' => 2, 'kolom' => 'nilai', ...], ...]]
- * - Baris pertama yang tidak kosong dianggap judul kolom.
+ * - Baris judul kolom = baris pertama yang tidak kosong. Kalau $kunciJudul diisi (daftar nama kolom yang dikenal),
+ *   baris judul = baris pertama yang memuat minimal 2 nama kolom itu; baris judul laporan di atasnya
+ *   (misalnya "Daftar Peserta Didik" pada ekspor Dapodik) dilewati otomatis.
  * - Nama kolom dirapikan: huruf kecil, selain huruf/angka jadi "_" ("No. HP Wali" -> "no_hp_wali").
+ *   Nama kolom kembar diberi akhiran: "nama", "nama_2", "nama_3".
  * - Baris yang seluruhnya kosong dilewati. "_baris" = nomor baris di file (untuk pesan kesalahan).
  */
 class SpreadsheetReader
 {
     public const MAX_BARIS = 20000;
 
-    public static function read(string $path): array
+    /** @param array<int, string> $kunciJudul nama kolom (sudah dirapikan) yang dipakai untuk mengenali baris judul */
+    public static function read(string $path, array $kunciJudul = []): array
     {
         if (!is_file($path)) {
             throw new RuntimeException("File {$path} tidak ditemukan.");
@@ -31,7 +35,7 @@ class SpreadsheetReader
             default      => throw new RuntimeException("Format .{$ext} tidak didukung. Simpan file sebagai .xlsx atau .csv."),
         };
 
-        return self::susun($mentah);
+        return self::susun($mentah, $kunciJudul);
     }
 
     public static function normalizeKey(string $judul): string
@@ -43,12 +47,32 @@ class SpreadsheetReader
     }
 
     /** @param array<int, array<int, string>> $mentah baris => [kolom => nilai] (nomor baris mulai 1) */
-    private static function susun(array $mentah): array
+    private static function susun(array $mentah, array $kunciJudul = []): array
     {
         $header = null;
         $rows = [];
 
+        // Cari baris judul: baris pertama yang memuat minimal 2 nama kolom yang dikenal.
+        $nomorJudul = null;
+        if ($kunciJudul) {
+            foreach ($mentah as $nomor => $sel) {
+                $dikenal = 0;
+                foreach ($sel as $v) {
+                    if (in_array(self::normalizeKey((string) $v), $kunciJudul, true)) {
+                        $dikenal++;
+                    }
+                }
+                if ($dikenal >= 2) {
+                    $nomorJudul = $nomor;
+                    break;
+                }
+            }
+        }
+
         foreach ($mentah as $nomor => $sel) {
+            if ($nomorJudul !== null && $nomor < $nomorJudul) {
+                continue;
+            }
             $sel = array_map(fn ($v) => trim((string) $v), $sel);
             if (implode('', $sel) === '') {
                 continue;
@@ -56,11 +80,14 @@ class SpreadsheetReader
 
             if ($header === null) {
                 $header = [];
+                $terpakai = [];
                 foreach ($sel as $i => $judul) {
                     $kunci = self::normalizeKey($judul);
-                    if ($kunci !== '') {
-                        $header[$i] = $kunci;
+                    if ($kunci === '') {
+                        continue;
                     }
+                    $terpakai[$kunci] = ($terpakai[$kunci] ?? 0) + 1;
+                    $header[$i] = $terpakai[$kunci] > 1 ? $kunci . '_' . $terpakai[$kunci] : $kunci;
                 }
                 if (!$header) {
                     throw new RuntimeException('Baris judul kolom tidak ditemukan.');

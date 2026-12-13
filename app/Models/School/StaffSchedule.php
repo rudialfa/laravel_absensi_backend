@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class StaffSchedule extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     public const JAM = ['check_in_time', 'late_after', 'check_out_earliest', 'check_out_time'];
 

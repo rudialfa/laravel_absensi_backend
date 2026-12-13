@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Penghuni asrama (satu baris per masa tinggal di satu kamar). end_date kosong = masih menghuni. */
 class DormResident extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     protected $guarded = ['id'];
 

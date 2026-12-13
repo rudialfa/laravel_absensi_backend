@@ -2,7 +2,9 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
+use App\Models\School\Concerns\BiodataPegawai;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class SchoolStaff extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool, BiodataPegawai;
 
     protected $table = 'school_staff';
 

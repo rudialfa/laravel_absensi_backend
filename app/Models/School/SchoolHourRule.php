@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class SchoolHourRule extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     public const APPLIES = ['siswa', 'pegawai', 'semua'];
 

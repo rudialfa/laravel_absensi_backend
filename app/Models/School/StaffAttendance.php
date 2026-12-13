@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Absensi harian pegawai sekolah: satu baris per pegawai per tanggal (lokal unit). */
 class StaffAttendance extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     public const STATUS = ['hadir', 'terlambat', 'izin', 'sakit', 'dinas', 'alpa'];
 

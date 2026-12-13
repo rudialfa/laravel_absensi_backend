@@ -2,6 +2,7 @@
 
 namespace App\Models\School;
 
+use App\Models\School\Concerns\Auditable;
 use App\Models\School\Concerns\BelongsToSchool;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class SchoolClass extends Model
 {
-    use BelongsToSchool;
+    use Auditable, BelongsToSchool;
 
     protected $fillable = [
         'school_unit_id', 'academic_year_id', 'name', 'grade_level', 'major',
