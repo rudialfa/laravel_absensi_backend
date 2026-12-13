@@ -16,6 +16,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        // Sekolah: siswa aktif yang belum tap sampai jam alpa otomatis unitnya ditandai alpa
+        $schedule->command('school:mark-absent')
+            ->everyTenMinutes()
+            ->withoutOverlapping(10)
+            ->appendOutputTo(storage_path('logs/school-mark-absent.log'));
+
         // CATATAN: setiap command cukup didaftarkan SATU kali.
         // Sebelumnya 'notifications:tick' tertulis dua kali → notifikasi bisa terkirim dobel.
         // 'holidays:remind' juga tidak dipakai lagi (pengingat libur H-1 sudah ada di notifications:tick).
