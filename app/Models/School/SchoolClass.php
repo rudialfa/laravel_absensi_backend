@@ -18,7 +18,7 @@ class SchoolClass extends Model
 
     protected $fillable = [
         'school_unit_id', 'academic_year_id', 'name', 'grade_level', 'major',
-        'homeroom_user_id', 'capacity', 'is_active',
+        'homeroom_user_id', 'capacity', 'is_active', 'school_shift_id',
     ];
 
     protected $casts = [
@@ -37,11 +37,17 @@ class SchoolClass extends Model
                 SchoolUnit::class   => $kelas->school_unit_id,
                 AcademicYear::class => $kelas->academic_year_id,
                 User::class         => $kelas->homeroom_user_id,
+                SchoolShift::class  => $kelas->school_shift_id,
             ]);
         };
 
         static::creating($cek);
         static::updating($cek);
+    }
+
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(SchoolShift::class, 'school_shift_id');
     }
 
     public function unit(): BelongsTo

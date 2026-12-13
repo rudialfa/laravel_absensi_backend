@@ -37,6 +37,7 @@ class SchoolUnit extends Model
         'school_days', 'gate_open_at', 'check_in_time', 'late_after',
         'check_out_earliest', 'check_out_time', 'auto_absent_at', 'tap_cooldown_seconds',
         'staff_check_in_time', 'staff_late_after', 'staff_check_out_time',
+        'staff_work_days', 'staff_check_out_earliest', 'staff_auto_absent_at',
         'notify_guardian_check_in', 'notify_guardian_check_out',
         'notify_guardian_late', 'notify_guardian_absent', 'is_active',
     ];
@@ -63,6 +64,15 @@ class SchoolUnit extends Model
                     throw new \InvalidArgumentException('Hari sekolah minimal satu hari (1=Senin ... 7=Minggu).');
                 }
                 $unit->school_days = implode(',', $hari);
+            }
+            if ($unit->staff_work_days !== null && trim((string) $unit->staff_work_days) !== '') {
+                $hariKerja = self::parseSchoolDays((string) $unit->staff_work_days);
+                if (!$hariKerja) {
+                    throw new \InvalidArgumentException('Hari kerja pegawai minimal satu hari (1=Senin ... 7=Minggu).');
+                }
+                $unit->staff_work_days = implode(',', $hariKerja);
+            } elseif ($unit->staff_work_days !== null) {
+                $unit->staff_work_days = null;
             }
         });
 

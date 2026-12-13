@@ -2,7 +2,8 @@
 
 namespace App\Services\School;
 
-use App\Models\School\SchoolHoliday;
+use App\Models\School\SchoolClass;
+use App\Models\School\SchoolStaff;
 use App\Models\School\SchoolUnit;
 use App\Models\School\StaffAttendance;
 use App\Models\School\Student;
@@ -15,10 +16,18 @@ use Illuminate\Support\Facades\DB;
 /**
  * Absensi yang TIDAK berasal dari tap kartu:
  * - setStudentStatus(): guru/admin mengisi izin/sakit/alpa/hadir secara manual.
- * - markAbsent(): menandai siswa yang belum tap sampai jam alpa otomatis (per unit) sebagai alpa.
+ * - markAbsent(): menandai siswa yang belum tap sampai jam alpa otomatis sebagai alpa.
+ * - markStaffAbsent(): menandai pegawai yang belum tap sampai jam alpa otomatis pegawai sebagai alpa.
+ *
+ * Hari sekolah / hari kerja dan jamnya mengikuti SchoolHoursService (jam per hari, per kelas/shift,
+ * aturan bertanggal, jadwal pribadi pegawai, dan hari libur) - tahap S7a.
  */
 class AttendanceService
 {
+    public function __construct(private SchoolHoursService $jam)
+    {
+    }
+
     /** Isi/ubah status absensi siswa secara manual. Jam masuk/pulang dari kartu tidak dihapus. */
     public function setStudentStatus(Student $siswa, CarbonInterface|string $tanggal, string $status, ?string $catatan = null, ?User $oleh = null): StudentAttendance
     {
@@ -81,9 +90,10 @@ class AttendanceService
     /**
      * Tandai alpa untuk siswa aktif yang belum punya absensi.
      *
-     * - Tanpa $tanggal: tiap unit diproses kalau jam lokalnya sudah lewat auto_absent_at.
-     * - Dengan $tanggal: tanggal itu diproses untuk semua unit (untuk mengejar hari yang terlewat).
-     * - Hari libur / bukan hari sekolah dilewati. Aman dijalankan berulang (tidak membuat dobel).
+     * - Tanpa $tanggal: tiap kelas diproses kalau jam lokalnya sudah lewat jam alpa otomatis kelas itu.
+     * - Dengan $tanggal: tanggal itu diproses untuk semua kelas (untuk mengejar hari yang terlewat).
+     * - Bukan hari sekolah (termasuk aturan jam per hari / per kelas) dan hari libur dilewati.
+     * - Aman dijalankan berulang (tidak membuat dobel).
      *
      * @return array{units: int, marked: int}
      */
@@ -92,29 +102,15 @@ class AttendanceService
         $sekarang = $sekarang ? Carbon::instance($sekarang) : now();
         $hasil = ['units' => 0, 'marked' => 0];
 
-        $lembaga = DB::table('companies')
-            ->where('type', 'school')
-            ->where('is_active', true)
-            ->when($companyId, fn ($q) => $q->where('id', $companyId))
-            ->pluck('id');
-
-        foreach ($lembaga as $cid) {
-            $units = SchoolUnit::forSchool((int) $cid)->where('is_active', true)->get();
+        foreach ($this->lembaga($companyId) as $cid) {
+            $units = SchoolUnit::forSchool($cid)->where('is_active', true)->get();
 
             foreach ($units as $unit) {
                 $lokal = $sekarang->copy()->setTimezone($unit->timezone ?: config('app.timezone'));
                 $tgl   = $tanggal ?? $lokal->toDateString();
+                $jamSekarang = $lokal->format('H:i:s');
 
-                if ($tanggal === null && $lokal->format('H:i:s') < $unit->auto_absent_at) {
-                    continue;
-                }
-                if (!$unit->isSchoolDay(Carbon::parse($tgl, $lokal->getTimezone())) || SchoolHoliday::isHoliday((int) $cid, $unit->id, $tgl)) {
-                    continue;
-                }
-
-                $hasil['units']++;
-
-                $siswa = Student::forSchool((int) $cid)
+                $siswa = Student::forSchool($cid)
                     ->where('school_unit_id', $unit->id)
                     ->where('status', 'aktif')
                     ->where(fn ($q) => $q->whereNull('entered_at')->orWhere('entered_at', '<=', $tgl))
@@ -126,29 +122,110 @@ class AttendanceService
                     })
                     ->get(['id', 'current_class_id']);
 
-                if ($siswa->isEmpty()) {
-                    continue;
+                $kelas = SchoolClass::forSchool($cid)->whereIn('id', $siswa->pluck('current_class_id')->filter()->unique())->get()->keyBy('id');
+                $diproses = false;
+
+                foreach ($siswa->groupBy(fn ($s) => (int) $s->current_class_id) as $kelasId => $kelompok) {
+                    $aturan = $this->jam->siswa($unit, $kelas->get($kelasId), $tgl);
+                    if (!$aturan->hariSekolah) {
+                        continue;
+                    }
+                    if ($tanggal === null && $jamSekarang < $aturan->autoAbsent) {
+                        continue;
+                    }
+                    $diproses = true;
+
+                    $baris = $kelompok->map(fn ($s) => [
+                        'company_id'      => $cid,
+                        'school_unit_id'  => $unit->id,
+                        'student_id'      => $s->id,
+                        'school_class_id' => $s->current_class_id,
+                        'date'            => $tgl,
+                        'status'          => 'alpa',
+                        'late_minutes'    => 0,
+                        'source'          => 'otomatis',
+                        'created_at'      => now(),
+                        'updated_at'      => now(),
+                    ])->all();
+
+                    foreach (array_chunk($baris, 500) as $potong) {
+                        $hasil['marked'] += DB::table('student_attendances')->insertOrIgnore($potong);
+                    }
                 }
 
-                $baris = $siswa->map(fn ($s) => [
-                    'company_id'      => $cid,
-                    'school_unit_id'  => $unit->id,
-                    'student_id'      => $s->id,
-                    'school_class_id' => $s->current_class_id,
-                    'date'            => $tgl,
-                    'status'          => 'alpa',
-                    'late_minutes'    => 0,
-                    'source'          => 'otomatis',
-                    'created_at'      => now(),
-                    'updated_at'      => now(),
-                ])->all();
-
-                foreach (array_chunk($baris, 500) as $potong) {
-                    $hasil['marked'] += DB::table('student_attendances')->insertOrIgnore($potong);
+                if ($diproses) {
+                    $hasil['units']++;
                 }
             }
         }
 
         return $hasil;
+    }
+
+    /**
+     * Tandai alpa untuk PEGAWAI aktif (punya data kepegawaian aktif) yang belum punya absensi
+     * pada hari kerjanya, sesudah jam alpa otomatis pegawai (school_units.staff_auto_absent_at
+     * atau aturan jam pegawai). Izin/dinas yang disetujui sudah mengisi absensi, jadi tidak ditimpa.
+     *
+     * @return array{staff: int, marked: int}
+     */
+    public function markStaffAbsent(?CarbonInterface $sekarang = null, ?string $tanggal = null, ?int $companyId = null): array
+    {
+        $sekarang = $sekarang ? Carbon::instance($sekarang) : now();
+        $hasil = ['staff' => 0, 'marked' => 0];
+
+        foreach ($this->lembaga($companyId) as $cid) {
+            $unitPertama = SchoolUnit::forSchool($cid)->where('is_active', true)->orderBy('id')->first();
+            $daftar = SchoolStaff::forSchool($cid)->where('is_active', true)->with(['user', 'unit'])->get();
+
+            foreach ($daftar as $staf) {
+                $u = $staf->user;
+                $unit = $staf->unit ?? $unitPertama;
+                if (!$u || !$u->is_active || !in_array($u->role, SchoolStaff::ROLES, true) || !$unit) {
+                    continue;
+                }
+
+                $lokal = $sekarang->copy()->setTimezone($unit->timezone ?: config('app.timezone'));
+                $tgl = $tanggal ?? $lokal->toDateString();
+                if ($staf->joined_at && $staf->joined_at->toDateString() > $tgl) {
+                    continue;
+                }
+
+                $aturan = $this->jam->pegawai($unit, $u, $tgl);
+                if (!$aturan->hariSekolah) {
+                    continue;
+                }
+                if ($tanggal === null && $lokal->format('H:i:s') < $aturan->autoAbsent) {
+                    continue;
+                }
+                $hasil['staff']++;
+
+                $hasil['marked'] += DB::table('staff_attendances')->insertOrIgnore([
+                    'company_id'     => $cid,
+                    'school_unit_id' => $unit->id,
+                    'user_id'        => $u->id,
+                    'date'           => $tgl,
+                    'status'         => 'alpa',
+                    'late_minutes'   => 0,
+                    'source'         => 'otomatis',
+                    'created_at'     => now(),
+                    'updated_at'     => now(),
+                ]);
+            }
+        }
+
+        return $hasil;
+    }
+
+    /** @return array<int, int> */
+    private function lembaga(?int $companyId): array
+    {
+        return DB::table('companies')
+            ->where('type', 'school')
+            ->where('is_active', true)
+            ->when($companyId, fn ($q) => $q->where('id', $companyId))
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 }

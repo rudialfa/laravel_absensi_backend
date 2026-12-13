@@ -24,6 +24,7 @@ use Throwable;
  * Logika satu tap kartu di perangkat mode GERBANG (absensi harian masuk/pulang).
  * Tap di perangkat mode KEGIATAN diteruskan ke ActivityService::handleTap() (tahap S5a).
  * Tap di perangkat mode ASRAMA diteruskan ke BoardingService::handleTap() (tahap S5b).
+ * Jam masuk/pulang/terlambat & hari sekolah mengikuti SchoolHoursService (per hari/kelas/shift, jadwal pegawai - tahap S7a).
  * Dipakai untuk tap online (jam = sekarang) maupun tap dari antrean offline ESP32
  * (jam = saat kartu ditempel).
  *
@@ -48,7 +49,7 @@ class TapProcessor
     /** Kode yang berarti tap ini "berhasil dicatat" (dipakai untuk jeda tap ganda). */
     public const KODE_TERCATAT = ['OK_MASUK', 'OK_PULANG', 'SUDAH_MASUK', 'SUDAH_PULANG', 'MASUK_DIPERBARUI', 'PULANG_DIPERBARUI', 'BELUM_MASUK', 'PULANG_TERTUNDA_DITERAPKAN'];
 
-    public function __construct(private RfidCardService $kartu, private ActivityService $kegiatan, private BoardingService $asrama)
+    public function __construct(private RfidCardService $kartu, private ActivityService $kegiatan, private BoardingService $asrama, private SchoolHoursService $jamSekolah)
     {
     }
 
@@ -170,12 +171,13 @@ class TapProcessor
         $tanggal = $lokal->toDateString();
         $jam     = $lokal->format('H:i:s');
         $dasar   = ['name' => $orang->name, 'kind' => $jenis, 'date' => $tanggal, 'time' => $lokal->format('H:i')];
+        $aturan  = $siswa ? $this->jamSekolah->siswa($unit, $orang->currentClass, $tanggal) : $this->jamSekolah->pegawai($unit, $orang, $tanggal);
 
         if ($siswa) {
-            if (!$unit->isSchoolDay($lokal) || SchoolHoliday::isHoliday((int) $unit->company_id, $unit->id, $tanggal)) {
+            if (!$aturan->hariSekolah) {
                 return $this->gagal(200, 'LIBUR', 'Hari ini libur', $dasar);
             }
-            if ($jam < $unit->gate_open_at) {
+            if ($jam < $aturan->gateOpen) {
                 return $this->gagal(200, 'TERLALU_PAGI', 'Belum waktunya absen', $dasar);
             }
         }
@@ -197,9 +199,9 @@ class TapProcessor
 
         $model    = $siswa ? StudentAttendance::class : StaffAttendance::class;
         $fk       = $siswa ? 'student_id' : 'user_id';
-        $jamMasuk = $siswa ? $unit->check_in_time : $unit->staff_check_in_time;
-        $batas    = $siswa ? $unit->late_after : $unit->staff_late_after;
-        $pulang   = $jam >= $unit->check_out_earliest;
+        $jamMasuk = $aturan->checkIn;
+        $batas    = $aturan->lateAfter;
+        $pulang   = $jam >= $aturan->checkOutEarliest;
 
         $absen = $model::where($fk, $orang->id)->where('date', $tanggal)->first();
 

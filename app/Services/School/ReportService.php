@@ -92,7 +92,7 @@ class ReportService
         $hasil = [];
         foreach ($siswa as $s) {
             $unit = $kelas?->unit ?? $s->unit;
-            $hari = $unit ? $this->hariSekolah($unit, $dari, $sampai) : [];
+            $hari = $unit ? $this->hariSekolah($unit, $dari, $sampai, $kelas ?? $s->currentClass) : [];
 
             if ($kelasId) {
                 $periode = $masaKelas->get($s->id, collect());
@@ -226,7 +226,7 @@ class ReportService
             if ($c) {
                 $status = $c->status;
             } else {
-                $status = ($s->unit && in_array($tgl, $this->hariSekolah($s->unit, $tgl, $tgl), true)) ? 'belum_tercatat' : 'libur';
+                $status = ($s->unit && in_array($tgl, $this->hariSekolah($s->unit, $tgl, $tgl, $s->currentClass), true)) ? 'belum_tercatat' : 'libur';
             }
 
             $hasil[] = [
@@ -432,34 +432,12 @@ class ReportService
     // Pembantu
     // =================================================================
 
-    /** Tanggal-tanggal hari sekolah unit dalam rentang (hari libur sudah dikeluarkan). @return array<int, string> */
-    public function hariSekolah(SchoolUnit $unit, string $dari, string $sampai): array
+    /** Tanggal-tanggal hari sekolah dalam rentang, sesuai jam sekolah per hari / per kelas dan hari libur (S7a). @return array<int, string> */
+    public function hariSekolah(SchoolUnit $unit, string $dari, string $sampai, ?SchoolClass $kelas = null): array
     {
-        $kunci = "{$unit->id}|{$dari}|{$sampai}";
-        if (isset($this->cacheHari[$kunci])) {
-            return $this->cacheHari[$kunci];
-        }
+        $kunci = $unit->id . '|' . ($kelas?->id ?? 0) . "|{$dari}|{$sampai}";
 
-        $libur = [];
-        SchoolHoliday::forSchool((int) $unit->company_id)
-            ->where('start_date', '<=', $sampai)
-            ->where('end_date', '>=', $dari)
-            ->where(fn ($q) => $q->whereNull('school_unit_id')->orWhere('school_unit_id', $unit->id))
-            ->get(['start_date', 'end_date'])
-            ->each(function ($h) use (&$libur) {
-                foreach (CarbonPeriod::create($h->start_date, $h->end_date) as $d) {
-                    $libur[$d->toDateString()] = true;
-                }
-            });
-
-        $hari = [];
-        foreach (CarbonPeriod::create($dari, $sampai) as $d) {
-            if ($unit->isSchoolDay($d) && !isset($libur[$d->toDateString()])) {
-                $hari[] = $d->toDateString();
-            }
-        }
-
-        return $this->cacheHari[$kunci] = $hari;
+        return $this->cacheHari[$kunci] ??= app(SchoolHoursService::class)->schoolDays($unit, $kelas, $dari, $sampai);
     }
 
     /** @return array{0: string, 1: string} */

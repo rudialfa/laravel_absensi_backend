@@ -480,22 +480,33 @@ class LeaveRequestService
         return [$a, $b];
     }
 
-    /** Tanggal-tanggal hari sekolah (bukan libur) dalam rentang izin. @return string[] */
+    /** Tanggal hari sekolah / hari kerja (bukan libur) dalam rentang izin, sesuai jam per hari, per kelas, dan jadwal pegawai (S7a). @return string[] */
     private function hariSekolah(?SchoolUnit $unit, StudentLeaveRequest|StaffLeaveRequest $izin): array
     {
-        $hasil = [];
-        foreach (CarbonPeriod::create($izin->start_date, $izin->end_date) as $hari) {
-            $tgl = $hari->toDateString();
-            if ($unit && !$unit->isSchoolDay($hari)) {
-                continue;
+        $dari = Carbon::parse($izin->start_date)->toDateString();
+        $sampai = Carbon::parse($izin->end_date)->toDateString();
+
+        if (!$unit) {
+            $hasil = [];
+            foreach (CarbonPeriod::create($dari, $sampai) as $hari) {
+                if (!SchoolHoliday::isHoliday((int) $izin->company_id, null, $hari->toDateString())) {
+                    $hasil[] = $hari->toDateString();
+                }
             }
-            if (SchoolHoliday::isHoliday((int) $izin->company_id, $unit?->id, $tgl)) {
-                continue;
-            }
-            $hasil[] = $tgl;
+
+            return $hasil;
         }
 
-        return $hasil;
+        $jam = app(SchoolHoursService::class);
+        if ($izin instanceof StaffLeaveRequest) {
+            $pegawai = User::find($izin->user_id);
+
+            return $pegawai ? $jam->workDays($unit, $pegawai, $dari, $sampai) : [];
+        }
+
+        $siswa = Student::withTrashed()->with('currentClass')->find($izin->student_id);
+
+        return $jam->schoolDays($unit, $siswa?->currentClass, $dari, $sampai);
     }
 
     private function pegawaiSekolah(User $u, int $companyId): bool
