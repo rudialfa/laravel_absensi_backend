@@ -135,7 +135,7 @@ class SchoolTestS8b extends Command
         $st = app(SubscriptionController::class)->status($this->req('/api/v1/subscriptions/status', 'GET', [], $hr))->getData(true)['data'] ?? [];
         $inv1 = SubscriptionInvoice::where('invoice_number', $nomor1)->first();
         $detail = app(SubscriptionController::class)->invoiceDetail($this->req('/api/v1/subscriptions/invoices/' . ($inv1->id ?? 0), 'GET', [], $hr), (int) ($inv1->id ?? 0))->getData(true)['data'] ?? [];
-        $this->cek(($st['pending_invoice']['qris']['order_id'] ?? '') === $nomor1 . '-Q1' && ($st['pending_invoice']['va'] ?? 'x') === null && ($detail['qris']['order_id'] ?? '') === $nomor1 . '-Q1',
+        $this->cek(($st['pending_invoice']['qris']['order_id'] ?? '') === $nomor1 . '-Q1' && array_key_exists('va', $st['pending_invoice'] ?? []) && $st['pending_invoice']['va'] === null && ($detail['qris']['order_id'] ?? '') === $nomor1 . '-Q1',
             '1.4 Endpoint status & detail invoice menampilkan QRIS yang aktif');
         $r = $this->panggil('pay', $hr, []);
         $this->cek($r->getStatusCode() === 200 && ($r->getData(true)['data']['qris']['order_id'] ?? '') === $nomor1 . '-Q1' && count($this->palsu->charge) === 1,

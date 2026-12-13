@@ -113,7 +113,7 @@ class SubscriptionController extends Controller
                     'invoice_number' => $pendingInvoice->invoice_number,
                     'total_amount'   => (float) $pendingInvoice->total_amount,
                     'due_at'         => $pendingInvoice->due_at->toIso8601String(),
-                    'va'             => $pendingInvoice->vaPayment ? [
+                    'va'             => $pendingInvoice->vaPayment?->isPending() ? [ // S8b: hanya VA yang masih bisa dibayar
                         'bank'       => $pendingInvoice->vaPayment->bank,
                         'va_number'  => $pendingInvoice->vaPayment->va_number,
                         'va_name'    => $pendingInvoice->vaPayment->va_name,
@@ -223,7 +223,9 @@ class SubscriptionController extends Controller
         $company        = $user->company;
         $pendingInvoice = $this->invoiceService->getPendingInvoice($company);
 
-        if (! $pendingInvoice || ! $pendingInvoice->vaPayment) {
+        // S8b: VA yang sudah ditutup (pelanggan pindah ke QRIS) tidak dicek lagi ke Midtrans, supaya
+        // status "expire" VA itu tidak ikut membuat invoice kedaluwarsa saat sedang dibayar lewat QRIS.
+        if (! $pendingInvoice || ! $pendingInvoice->vaPayment || $pendingInvoice->vaPayment->status === 'cancelled') {
             return response()->json([
                 'success' => false,
                 'message' => 'Tidak ada transaksi VA yang aktif.',
