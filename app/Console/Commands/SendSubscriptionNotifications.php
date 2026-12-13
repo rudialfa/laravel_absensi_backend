@@ -258,7 +258,7 @@ class SendSubscriptionNotifications extends Command
             $va = $inv->vaPayment;
 
             $body = $inv->invoice_number . ' sebesar ' . SubscriptionNotifier::rupiah($inv->total_amount)
-                . ($va ? ' via VA ' . strtoupper($va->bank) . ' ' . $va->va_number : '')
+                . ($va && $va->isPending() ? ' via VA ' . strtoupper($va->bank) . ' ' . $va->va_number : '') // S8b
                 . '. Batas bayar ' . SubscriptionNotifier::tgl($inv->due_at, true) . '.';
 
             $this->deliver(

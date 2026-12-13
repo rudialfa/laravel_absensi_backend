@@ -106,6 +106,28 @@ class MidtransCallbackController extends Controller
         // tidak reliable — konversi lewat json_encode/json_decode.
         $notificationArray = json_decode(json_encode($notification), true) ?? [];
 
+        // S8b: notifikasi QRIS memakai order_id sendiri (nomor invoice + -Q1, -Q2, ...)
+        if (! $invoice) {
+            $qris = \App\Models\QrisPayment::where('order_id', (string) $notification->order_id)->first();
+
+            if ($qris) {
+                if (! $callback->isSignatureKeyVerified()) {
+                    Log::warning('Midtrans callback QRIS: signature key tidak valid', ['order_id' => $qris->order_id]);
+                    return response()->json(['message' => 'Signature key tidak valid'], 403);
+                }
+
+                // Data Notification berasal dari Status API Midtrans (bukan mentah dari pengirim)
+                app(\App\Services\QrisPaymentService::class)->proses($qris, [
+                    'transaction_status' => $notification->transaction_status,
+                    'fraud_status'       => $notification->fraud_status,
+                    'gross_amount'       => $notification->gross_amount,
+                    'transaction_id'     => $notification->transaction_id,
+                ], 'callback');
+
+                return response()->json(['message' => 'OK']);
+            }
+        }
+
         if (! $invoice) {
             Log::warning('Midtrans callback: invoice tidak ditemukan', [
                 'order_id' => $notificationArray['order_id'] ?? null,

@@ -71,7 +71,12 @@ class SubscriptionNotifier
 
         if ($users->isEmpty()) return;
 
-        $bank = $invoice->vaPayment ? ' via VA ' . strtoupper($invoice->vaPayment->bank) : '';
+        // S8b: sebut kanal yang benar-benar dipakai (VA atau QRIS)
+        $bank = $invoice->vaPayment?->isPaid()
+            ? ' via VA ' . strtoupper($invoice->vaPayment->bank)
+            : (\App\Models\QrisPayment::where('invoice_id', $invoice->id)->where('status', 'paid')->exists()
+                ? ' via QRIS'
+                : ($invoice->vaPayment ? ' via VA ' . strtoupper($invoice->vaPayment->bank) : ''));
 
         $this->notif->sendLater(
             $users,

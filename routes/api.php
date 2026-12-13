@@ -209,6 +209,11 @@
 
                 Route::post('check-va', [SubscriptionController::class, 'checkVa'])->name('subscriptions.check-va');
 
+                // S8b: bayar langganan dengan QRIS (dibatasi 10 permintaan/menit supaya tidak membanjiri Midtrans)
+                Route::post('select-qris', [\App\Http\Controllers\Api\Payment\SubscriptionQrisController::class, 'select'])->middleware('throttle:10,1')->name('subscriptions.select-qris');
+                Route::post('qris', [\App\Http\Controllers\Api\Payment\SubscriptionQrisController::class, 'pay'])->middleware('throttle:10,1')->name('subscriptions.qris');
+                Route::post('check-qris', [\App\Http\Controllers\Api\Payment\SubscriptionQrisController::class, 'check'])->middleware('throttle:30,1')->name('subscriptions.check-qris');
+
                 Route::get('invoices', [SubscriptionController::class, 'invoices'])->name('subscriptions.invoices');
 
                 Route::get('invoices/{id}', [SubscriptionController::class, 'invoiceDetail'])

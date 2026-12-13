@@ -16,6 +16,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        // S8b: QRIS langganan yang lewat masa berlaku dicek ke Midtrans (cadangan bila callback tidak sampai)
+        $schedule->command('subscriptions:qris-sync')
+            ->everyFiveMinutes()
+            ->withoutOverlapping(10)
+            ->appendOutputTo(storage_path('logs/subscriptions.log'));
+
         $schedule->command('school:points-sync')
             ->everyThirtyMinutes()
             ->withoutOverlapping(30)

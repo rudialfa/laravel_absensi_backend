@@ -120,6 +120,7 @@ class SubscriptionController extends Controller
                         'amount'     => (float) $pendingInvoice->vaPayment->amount,
                         'expired_at' => $pendingInvoice->vaPayment->expired_at?->toIso8601String(),
                     ] : null,
+                    'qris'           => app(\App\Services\QrisPaymentService::class)->ringkasAktif($pendingInvoice), // S8b
                 ];
             }
         }
@@ -376,6 +377,7 @@ class SubscriptionController extends Controller
                     'status'     => $invoice->vaPayment->status,
                     'expired_at' => $invoice->vaPayment->expired_at?->toIso8601String(),
                 ] : null,
+                'qris'            => app(\App\Services\QrisPaymentService::class)->ringkasAktif($invoice), // S8b
                 'how_to_pay' => ($invoice->status === 'pending' && $invoice->vaPayment)
                     ? $this->_howToPay($invoice->vaPayment->bank, $invoice->vaPayment->va_number)
                     : null,
