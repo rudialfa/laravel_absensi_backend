@@ -56,7 +56,7 @@ class UserSeeder extends Seeder
 
         // SCHOOL — dihapus dari sini.
         // Akun admin/guru/wali untuk company type 'school' sekarang
-        // sepenuhnya di-generate oleh SchoolDemoSeeder.php, sesuai
+        // sepenuhnya di-generate oleh seeder sekolah lama (dihapus di tahap S0), sesuai
         // SchoolRole enum (admin, guru, wali).
     }
 }

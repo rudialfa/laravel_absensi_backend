@@ -27,12 +27,6 @@ class Kernel extends ConsoleKernel
             ->everyMinute()
             ->name('scheduler-heartbeat');
 
-        // 🧹 Hapus foto absen lama (sekolah)
-        $schedule->command('school:cleanup-attendance-photos')
-            ->dailyAt('02:00')
-            ->timezone('Asia/Jakarta')
-            ->withoutOverlapping();
-
         // 🔔 Semua notifikasi terjadwal (pengingat absen, shift besok, libur H-1,
         //    ringkasan HR, pengingat jadwal). Jam & on/off diatur HR per company.
         $schedule->command('notifications:tick')

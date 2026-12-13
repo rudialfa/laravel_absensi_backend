@@ -70,7 +70,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         'context' => \App\Http\Middleware\ContextMiddleware::class,
-        'verify.device' => \App\Http\Middleware\VerifyDeviceToken::class,
 
         // BARU: kunci akses kalau langganan perusahaan habis (lewat masa toleransi — diatur di Pengaturan Sistem)
         'subscription' => \App\Http\Middleware\CheckSubscription::class,
