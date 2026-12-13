@@ -25,6 +25,8 @@ class SubscriptionController extends Controller
     public function plans(): JsonResponse
     {
         $plans = SubscriptionPlan::active()
+            // S8a: hanya paket umum + paket khusus jenis lembaga pengguna
+            ->when(auth()->user()?->company?->type, fn ($q, $jenis) => $q->where(fn ($w) => $w->whereNull('company_type')->orWhere('company_type', $jenis)))
             ->orderBy('sort_order')
             ->get()
             ->map(fn($plan) => [
@@ -40,6 +42,7 @@ class SubscriptionController extends Controller
             'is_free'      => $plan->is_free,
             'is_popular'   => $plan->is_popular,
             'saving_label' => $plan->saving_label,
+            'max_students' => $plan->max_students,
             ]);
 
         return response()->json(['success' => true, 'data' => $plans]);
@@ -157,7 +160,19 @@ class SubscriptionController extends Controller
         $plan = SubscriptionPlan::where('slug', $request->plan_slug)
             ->where('is_active', true)
             ->where('is_free', false)
+            ->where(fn ($q) => $q->whereNull('company_type')->orWhere('company_type', $company->type))
             ->firstOrFail();
+
+        // S8a: paket sekolah dengan batas siswa tidak boleh lebih kecil dari jumlah siswa aktif
+        if ($company->type === 'school' && $plan->max_students !== null) {
+            $aktif = app(\App\Services\School\SchoolQuota::class)->jumlahSiswaAktif((int) $company->id);
+            if ($aktif > (int) $plan->max_students) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Paket {$plan->name} hanya untuk maksimal {$plan->max_students} siswa aktif, sedangkan siswa aktif sekarang {$aktif}. Pilih paket yang lebih besar.",
+                ], 422);
+            }
+        }
 
         try {
             $invoice   = $this->invoiceService->create($company, $plan, $request->discount_code);

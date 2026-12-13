@@ -3,14 +3,15 @@
 namespace App\Console\Commands;
 
 use App\Services\School\PointService;
+use App\Support\School\SchoolGate;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
  * Samakan poin otomatis (terlambat, alpa, bolos jam pelajaran) dengan absensi beberapa hari terakhir.
  * Dijalankan scheduler tiap 30 menit; aman diulang (tidak pernah dobel, koreksi absensi membatalkan poinnya).
+ * Sekolah yang terkunci (disuspend / langganan habis) dilewati.
  *
  *   php artisan school:points-sync
  *   php artisan school:points-sync --company=3 --days=30
@@ -28,14 +29,11 @@ class SchoolPointsSync extends Command
         $hari = max(1, min(400, (int) $this->option('days')));
         $dari = Carbon::today()->subDays($hari)->toDateString();
         $sampai = Carbon::today()->addDay()->toDateString();
-        $sekolah = DB::table('companies')->where('type', 'school')->where('is_active', 1)
-            ->when($this->option('company'), fn ($q) => $q->where('id', (int) $this->option('company')))
-            ->pluck('id');
 
         $gagal = 0;
-        foreach ($sekolah as $cid) {
+        foreach (SchoolGate::idAktif($this->option('company') ? (int) $this->option('company') : null, $dilewati) as $cid) {
             try {
-                $h = $poin->sinkron((int) $cid, $dari, $sampai);
+                $h = $poin->sinkron($cid, $dari, $sampai);
                 if ($h['dibuat'] || $h['dipulihkan'] || $h['dibatalkan']) {
                     $this->line(now()->format('Y-m-d H:i:s') . "  lembaga #{$cid}: poin dibuat {$h['dibuat']}, dipulihkan {$h['dipulihkan']}, dibatalkan {$h['dibatalkan']}");
                 }

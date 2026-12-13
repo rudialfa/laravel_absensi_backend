@@ -21,6 +21,10 @@ class SubscriptionService
 
         $trialPlan = SubscriptionPlan::where('is_free', true)
             ->where('is_active', true)
+            // S8a: paket khusus jenis lembaga ini didahulukan, lalu paket umum (company_type kosong)
+            ->where(fn ($q) => $q->whereNull('company_type')->orWhere('company_type', $company->type))
+            ->orderByRaw('company_type IS NULL')
+            ->orderBy('id')
             ->firstOrFail();
 
         $data = [

@@ -287,6 +287,14 @@ class StudentImportService
                 ];
             }
 
+            // Kuota siswa paket langganan (S8a): hitung siswa BARU terhadap sisa kuota
+            if (!$hasil['errors'] && $hasil['baru'] > 0) {
+                $sisa = app(SchoolQuota::class)->sisaSiswa($companyId);
+                if ($sisa !== null && $hasil['baru'] > $sisa) {
+                    $hasil['errors'][] = "Kuota siswa paket langganan tidak cukup: file berisi {$hasil['baru']} siswa baru, sisa kuota {$sisa}. Upgrade paket atau kurangi siswa baru.";
+                }
+            }
+
             if ($hasil['errors'] || !$simpan) {
                 return $hasil;
             }

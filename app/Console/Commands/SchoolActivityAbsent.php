@@ -3,11 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Services\School\ActivityService;
+use App\Support\School\SchoolGate;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
 /**
- * Alpa otomatis untuk kegiatan wajib setelah sesinya selesai.
+ * Alpa otomatis untuk kegiatan wajib setelah sesinya selesai. Sekolah yang terkunci dilewati.
  *
  *   php artisan school:activity-absent                     (dijalankan scheduler tiap 10 menit)
  *   php artisan school:activity-absent --date=2026-12-18   (mengejar tanggal yang terlewat)
@@ -30,9 +31,17 @@ class SchoolActivityAbsent extends Command
             }
         }
 
-        $hasil = $layanan->markAbsent(null, $tanggal, $this->option('company') ? (int) $this->option('company') : null);
+        $total = ['sessions' => 0, 'marked' => 0];
+        foreach (SchoolGate::idAktif($this->option('company') ? (int) $this->option('company') : null, $dilewati) as $cid) {
+            $h = $layanan->markAbsent(null, $tanggal, $cid);
+            $total['sessions'] += $h['sessions'];
+            $total['marked'] += $h['marked'];
+        }
 
-        $this->line(now()->format('Y-m-d H:i:s') . "  sesi diproses: {$hasil['sessions']}, peserta ditandai: {$hasil['marked']}");
+        $this->line(now()->format('Y-m-d H:i:s') . "  sesi diproses: {$total['sessions']}, peserta ditandai: {$total['marked']}");
+        foreach ($dilewati as $d) {
+            $this->line(now()->format('Y-m-d H:i:s') . "  lembaga #{$d['company_id']} dilewati: {$d['kode']}");
+        }
 
         return self::SUCCESS;
     }
