@@ -19,6 +19,15 @@ class SchoolServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // S4a: API sekolah untuk admin & kepsek di /api/school/v1
+        // (middleware school.api: konteks sekolah, peran, gerbang langganan, audit sumber "api")
+        $this->app['router']->aliasMiddleware('school.api', \App\Http\Middleware\SchoolApi::class);
+        if (! $this->app->routesAreCached()) {
+            \Illuminate\Support\Facades\Route::prefix('api/school/v1')
+                ->middleware(['api', 'auth:sanctum', 'school.api:admin,kepsek'])
+                ->group(base_path('routes/api_school.php'));
+        }
+
         // Penanggung jawab billing sekolah = admin sekolah (kalau config/subscription.php belum mengaturnya).
         if (config('subscription.billing_roles.school') === null) {
             config(['subscription.billing_roles.school' => 'admin']);
