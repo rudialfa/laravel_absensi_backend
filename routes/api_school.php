@@ -10,14 +10,19 @@
 | Kepsek hanya bisa melihat; semua perubahan khusus admin (dicek di controller).
 */
 
+use App\Http\Controllers\Api\School\SchoolActivityController;
 use App\Http\Controllers\Api\School\SchoolAcademicController;
+use App\Http\Controllers\Api\School\SchoolDeviceController;
+use App\Http\Controllers\Api\School\SchoolDormController;
 use App\Http\Controllers\Api\School\SchoolGuardianController;
 use App\Http\Controllers\Api\School\SchoolHolidayController;
+use App\Http\Controllers\Api\School\SchoolLessonController;
 use App\Http\Controllers\Api\School\SchoolMeController;
 use App\Http\Controllers\Api\School\SchoolRfidController;
 use App\Http\Controllers\Api\School\SchoolStaffController;
 use App\Http\Controllers\Api\School\SchoolStudentController;
 use App\Http\Controllers\Api\School\SchoolUnitController;
+use App\Http\Controllers\Api\School\SchoolWorkScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('school.')->group(function () {
@@ -85,4 +90,53 @@ Route::name('school.')->group(function () {
     Route::post('holidays', [SchoolHolidayController::class, 'store'])->name('holidays.store');
     Route::put('holidays/{id}', [SchoolHolidayController::class, 'update'])->whereNumber('id')->name('holidays.update');
     Route::delete('holidays/{id}', [SchoolHolidayController::class, 'destroy'])->whereNumber('id')->name('holidays.destroy');
+
+    // ===== S4a-2 =====
+    // Mata pelajaran & jadwal pelajaran
+    Route::get('subjects', [SchoolLessonController::class, 'subjects'])->name('subjects.index');
+    Route::post('subjects', [SchoolLessonController::class, 'storeSubject'])->name('subjects.store');
+    Route::put('subjects/{id}', [SchoolLessonController::class, 'updateSubject'])->whereNumber('id')->name('subjects.update');
+    Route::get('schedules/import-template', [SchoolLessonController::class, 'template'])->name('schedules.template');
+    Route::post('schedules/import', [SchoolLessonController::class, 'import'])->middleware('throttle:10,1')->name('schedules.import');
+    Route::get('schedules', [SchoolLessonController::class, 'schedules'])->name('schedules.index');
+    Route::post('schedules', [SchoolLessonController::class, 'storeSchedule'])->name('schedules.store');
+    Route::put('schedules/{id}', [SchoolLessonController::class, 'updateSchedule'])->whereNumber('id')->name('schedules.update');
+    Route::delete('schedules/{id}', [SchoolLessonController::class, 'destroySchedule'])->whereNumber('id')->name('schedules.destroy');
+
+    // Jadwal kerja pegawai
+    Route::get('staff/{userId}/work-schedule', [SchoolWorkScheduleController::class, 'show'])->whereNumber('userId')->name('work-schedule.show');
+    Route::put('staff/{userId}/work-schedule', [SchoolWorkScheduleController::class, 'update'])->whereNumber('userId')->name('work-schedule.update');
+
+    // Kegiatan / ekskul
+    Route::get('activities', [SchoolActivityController::class, 'index'])->name('activities.index');
+    Route::post('activities', [SchoolActivityController::class, 'store'])->name('activities.store');
+    Route::get('activities/{id}', [SchoolActivityController::class, 'show'])->whereNumber('id')->name('activities.show');
+    Route::put('activities/{id}', [SchoolActivityController::class, 'update'])->whereNumber('id')->name('activities.update');
+    Route::post('activities/{id}/schedules', [SchoolActivityController::class, 'storeSchedule'])->whereNumber('id')->name('activities.schedules.store');
+    Route::put('activity-schedules/{scheduleId}', [SchoolActivityController::class, 'updateSchedule'])->whereNumber('scheduleId')->name('activities.schedules.update');
+    Route::delete('activity-schedules/{scheduleId}', [SchoolActivityController::class, 'destroySchedule'])->whereNumber('scheduleId')->name('activities.schedules.destroy');
+    Route::get('activities/{id}/members', [SchoolActivityController::class, 'members'])->whereNumber('id')->name('activities.members.index');
+    Route::post('activities/{id}/members', [SchoolActivityController::class, 'addMembers'])->whereNumber('id')->name('activities.members.store');
+    Route::delete('activities/{id}/members/{studentId}', [SchoolActivityController::class, 'removeMember'])->whereNumber('id')->whereNumber('studentId')->name('activities.members.destroy');
+    Route::post('activities/{id}/classes', [SchoolActivityController::class, 'attachClass'])->whereNumber('id')->name('activities.classes.store');
+    Route::delete('activities/{id}/classes/{classId}', [SchoolActivityController::class, 'detachClass'])->whereNumber('id')->whereNumber('classId')->name('activities.classes.destroy');
+    Route::post('activities/{id}/devices', [SchoolActivityController::class, 'attachDevice'])->whereNumber('id')->name('activities.devices.store');
+    Route::delete('activities/{id}/devices/{deviceId}', [SchoolActivityController::class, 'detachDevice'])->whereNumber('id')->whereNumber('deviceId')->name('activities.devices.destroy');
+
+    // Asrama
+    Route::get('dormitories', [SchoolDormController::class, 'index'])->name('dorms.index');
+    Route::post('dormitories', [SchoolDormController::class, 'store'])->name('dorms.store');
+    Route::put('dormitories/{id}', [SchoolDormController::class, 'update'])->whereNumber('id')->name('dorms.update');
+    Route::post('dormitories/{id}/rooms', [SchoolDormController::class, 'storeRoom'])->whereNumber('id')->name('dorms.rooms.store');
+    Route::put('dorm-rooms/{roomId}', [SchoolDormController::class, 'updateRoom'])->whereNumber('roomId')->name('dorms.rooms.update');
+    Route::get('dormitories/{id}/residents', [SchoolDormController::class, 'residents'])->whereNumber('id')->name('dorms.residents');
+    Route::post('students/{studentId}/dorm', [SchoolDormController::class, 'assign'])->whereNumber('studentId')->name('dorms.assign');
+    Route::post('students/{studentId}/dorm/release', [SchoolDormController::class, 'release'])->whereNumber('studentId')->name('dorms.release');
+
+    // Perangkat RFID (ESP32)
+    Route::get('devices', [SchoolDeviceController::class, 'index'])->name('devices.index');
+    Route::post('devices', [SchoolDeviceController::class, 'store'])->middleware('throttle:10,1')->name('devices.store');
+    Route::get('devices/{id}', [SchoolDeviceController::class, 'show'])->whereNumber('id')->name('devices.show');
+    Route::put('devices/{id}', [SchoolDeviceController::class, 'update'])->whereNumber('id')->name('devices.update');
+    Route::post('devices/{id}/rotate-key', [SchoolDeviceController::class, 'rotateKey'])->whereNumber('id')->middleware('throttle:10,1')->name('devices.rotate-key');
 });
