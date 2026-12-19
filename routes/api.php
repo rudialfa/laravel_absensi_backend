@@ -84,8 +84,8 @@
         // Production: https://yourdomain.com/api/webhook/bca/inquiry
         // ============================================================
         Route::prefix('webhook/bca')->group(function () {
-            Route::post('inquiry', [BcaWebhookController::class, 'inquiry'])->name('webhook.bca.inquiry');
-            Route::post('payment', [BcaWebhookController::class, 'payment'])->name('webhook.bca.payment');
+// [Tahap C 2026-12-20] dimatikan, BCA VA tidak dipakai: Route::post('inquiry', [BcaWebhookController::class, 'inquiry'])->name('webhook.bca.inquiry');
+// [Tahap C 2026-12-20] dimatikan, BCA VA tidak dipakai: Route::post('payment', [BcaWebhookController::class, 'payment'])->name('webhook.bca.payment');
         });
 
         // ##########################################################
