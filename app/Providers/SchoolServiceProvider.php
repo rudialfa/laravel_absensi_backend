@@ -19,7 +19,31 @@ class SchoolServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // S4c: API wali murid di /api/wali/v1 + notifikasi push wali (kotak keluar school_push_outbox, dikirim school:push tiap menit)
+        $this->app['router']->aliasMiddleware('school.wali', \App\Http\Middleware\SchoolWaliApi::class);
+        \Illuminate\Support\Facades\RateLimiter::for('wali-auth', fn (\Illuminate\Http\Request $r) => [
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by('wali-auth:' . $r->ip() . '|' . preg_replace('/\D+/', '', (string) $r->input('phone'))),
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(30)->by('wali-auth-ip:' . $r->ip()),
+        ]);
+        if (! $this->app->routesAreCached()) {
+            \Illuminate\Support\Facades\Route::prefix('api/wali/v1')
+                ->middleware('api')
+                ->group(base_path('routes/api_wali.php'));
+        }
+        $walinotif = \App\Listeners\School\GuardianNotifyListener::class;
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\AttendanceRecorded::class, [$walinotif, 'absen']);
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\LeaveRequestDecided::class, [$walinotif, 'izin']);
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\BoardingLeaveDecided::class, [$walinotif, 'izinAsrama']);
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\BoardingLeaveOverdue::class, [$walinotif, 'asramaTerlambat']);
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($jadwal) {
+            $jadwal->command('school:push')->everyMinute()->withoutOverlapping(5)
+                ->appendOutputTo(storage_path('logs/school-push.log'));
+            $jadwal->command('school:push --prune')->dailyAt('02:41')->withoutOverlapping(30)
+                ->appendOutputTo(storage_path('logs/school-push.log'));
+        });
+
         // S4a: API sekolah untuk admin & kepsek di /api/school/v1
+
         // (middleware school.api: konteks sekolah, peran, gerbang langganan, audit sumber "api")
         $this->app['router']->aliasMiddleware('school.api', \App\Http\Middleware\SchoolApi::class);
         if (! $this->app->routesAreCached()) {
