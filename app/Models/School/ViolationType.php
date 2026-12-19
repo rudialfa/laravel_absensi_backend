@@ -23,11 +23,11 @@ class ViolationType extends Model
 
     protected $table = 'school_violation_types';
 
-    protected $fillable = ['school_unit_id', 'code', 'name', 'category', 'points', 'auto_source', 'description', 'is_active'];
+    protected $fillable = ['school_unit_id', 'code', 'name', 'category', 'points', 'auto_source', 'effective_from', 'description', 'is_active'];
 
     protected $attributes = ['is_active' => true, 'category' => 'pelanggaran'];
 
-    protected $casts = ['points' => 'integer', 'is_active' => 'boolean'];
+    protected $casts = ['points' => 'integer', 'is_active' => 'boolean', 'effective_from' => 'date'];
 
     protected static function booted(): void
     {
@@ -84,5 +84,11 @@ class ViolationType extends Model
     public function berlakuUntukUnit(?int $unitId): bool
     {
         return $this->school_unit_id === null || (int) $this->school_unit_id === (int) $unitId;
+    }
+
+    /** S4a-3: poin otomatis hanya untuk absensi mulai effective_from (kosong = semua tanggal). */
+    public function berlakuPadaTanggal(string $tanggal): bool
+    {
+        return $this->effective_from === null || $tanggal >= $this->effective_from->toDateString();
     }
 }

@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| API SEKOLAH (tahap S4a) - admin & kepala sekolah
+| API SEKOLAH (tahap S4a-1 s.d. S4a-3) - admin & kepala sekolah
 |--------------------------------------------------------------------------
 | Dimuat oleh App\Providers\SchoolServiceProvider dengan:
 |   prefix     : api/school/v1
@@ -11,13 +11,18 @@
 */
 
 use App\Http\Controllers\Api\School\SchoolActivityController;
+use App\Http\Controllers\Api\School\SchoolAnnouncementController;
 use App\Http\Controllers\Api\School\SchoolAcademicController;
+use App\Http\Controllers\Api\School\SchoolAttendanceController;
 use App\Http\Controllers\Api\School\SchoolDeviceController;
 use App\Http\Controllers\Api\School\SchoolDormController;
 use App\Http\Controllers\Api\School\SchoolGuardianController;
 use App\Http\Controllers\Api\School\SchoolHolidayController;
+use App\Http\Controllers\Api\School\SchoolLeaveController;
 use App\Http\Controllers\Api\School\SchoolLessonController;
 use App\Http\Controllers\Api\School\SchoolMeController;
+use App\Http\Controllers\Api\School\SchoolPointController;
+use App\Http\Controllers\Api\School\SchoolReportController;
 use App\Http\Controllers\Api\School\SchoolRfidController;
 use App\Http\Controllers\Api\School\SchoolStaffController;
 use App\Http\Controllers\Api\School\SchoolStudentController;
@@ -139,4 +144,55 @@ Route::name('school.')->group(function () {
     Route::get('devices/{id}', [SchoolDeviceController::class, 'show'])->whereNumber('id')->name('devices.show');
     Route::put('devices/{id}', [SchoolDeviceController::class, 'update'])->whereNumber('id')->name('devices.update');
     Route::post('devices/{id}/rotate-key', [SchoolDeviceController::class, 'rotateKey'])->whereNumber('id')->middleware('throttle:10,1')->name('devices.rotate-key');
+
+    // ===== S4a-3 =====
+    // Poin pelanggaran & prestasi
+    Route::get('violation-types', [SchoolPointController::class, 'types'])->name('violation-types.index');
+    Route::post('violation-types', [SchoolPointController::class, 'storeType'])->name('violation-types.store');
+    Route::put('violation-types/{id}', [SchoolPointController::class, 'updateType'])->whereNumber('id')->name('violation-types.update');
+    Route::get('point-thresholds', [SchoolPointController::class, 'thresholds'])->name('point-thresholds.index');
+    Route::post('point-thresholds', [SchoolPointController::class, 'storeThreshold'])->name('point-thresholds.store');
+    Route::put('point-thresholds/{id}', [SchoolPointController::class, 'updateThreshold'])->whereNumber('id')->name('point-thresholds.update');
+    Route::delete('point-thresholds/{id}', [SchoolPointController::class, 'destroyThreshold'])->whereNumber('id')->name('point-thresholds.destroy');
+    Route::get('students/{id}/points', [SchoolPointController::class, 'studentPoints'])->whereNumber('id')->name('points.student');
+    Route::post('students/{id}/points', [SchoolPointController::class, 'record'])->whereNumber('id')->name('points.record');
+    Route::post('points/{pointId}/void', [SchoolPointController::class, 'void'])->whereNumber('pointId')->name('points.void');
+    Route::get('classes/{id}/points', [SchoolPointController::class, 'classPoints'])->whereNumber('id')->name('points.class');
+    Route::get('point-alerts', [SchoolPointController::class, 'alerts'])->name('point-alerts.index');
+    Route::post('point-alerts/{id}/handle', [SchoolPointController::class, 'handleAlert'])->whereNumber('id')->name('point-alerts.handle');
+    Route::post('points/sync', [SchoolPointController::class, 'sync'])->middleware('throttle:6,1')->name('points.sync');
+
+    // Pengumuman
+    Route::get('announcements', [SchoolAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('announcements', [SchoolAnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('announcements/{id}', [SchoolAnnouncementController::class, 'show'])->whereNumber('id')->name('announcements.show');
+    Route::post('announcements/{id}/publish', [SchoolAnnouncementController::class, 'publish'])->whereNumber('id')->name('announcements.publish');
+    Route::post('announcements/{id}/cancel', [SchoolAnnouncementController::class, 'cancel'])->whereNumber('id')->name('announcements.cancel');
+
+    // Persetujuan izin
+    Route::get('leaves/students', [SchoolLeaveController::class, 'students'])->name('leaves.students.index');
+    Route::post('leaves/students/{id}/decide', [SchoolLeaveController::class, 'decideStudent'])->whereNumber('id')->name('leaves.students.decide');
+    Route::post('leaves/students/{id}/cancel', [SchoolLeaveController::class, 'cancelStudent'])->whereNumber('id')->name('leaves.students.cancel');
+    Route::post('students/{studentId}/leaves', [SchoolLeaveController::class, 'recordStudent'])->whereNumber('studentId')->name('leaves.students.record');
+    Route::get('leaves/staff', [SchoolLeaveController::class, 'staff'])->name('leaves.staff.index');
+    Route::post('leaves/staff/{id}/decide', [SchoolLeaveController::class, 'decideStaff'])->whereNumber('id')->name('leaves.staff.decide');
+    Route::post('leaves/staff/{id}/cancel', [SchoolLeaveController::class, 'cancelStaff'])->whereNumber('id')->name('leaves.staff.cancel');
+    Route::get('leaves/boarding', [SchoolLeaveController::class, 'boarding'])->name('leaves.boarding.index');
+    Route::post('leaves/boarding/{id}/decide', [SchoolLeaveController::class, 'decideBoarding'])->whereNumber('id')->name('leaves.boarding.decide');
+    Route::post('leaves/boarding/{id}/cancel', [SchoolLeaveController::class, 'cancelBoarding'])->whereNumber('id')->name('leaves.boarding.cancel');
+
+    // Absensi manual
+    Route::get('attendance/daily', [SchoolAttendanceController::class, 'daily'])->name('attendance.daily');
+    Route::put('students/{studentId}/attendance', [SchoolAttendanceController::class, 'setStudent'])->whereNumber('studentId')->name('attendance.student');
+    Route::get('attendance/staff', [SchoolAttendanceController::class, 'staff'])->name('attendance.staff');
+    Route::put('staff/{userId}/attendance', [SchoolAttendanceController::class, 'setStaff'])->whereNumber('userId')->name('attendance.staff.set');
+
+    // Laporan & riwayat perubahan
+    Route::get('reports/students', [SchoolReportController::class, 'students'])->middleware('throttle:30,1')->name('reports.students');
+    Route::get('reports/classes', [SchoolReportController::class, 'classes'])->middleware('throttle:30,1')->name('reports.classes');
+    Route::get('reports/staff', [SchoolReportController::class, 'staff'])->middleware('throttle:30,1')->name('reports.staff');
+    Route::get('reports/activities', [SchoolReportController::class, 'activities'])->middleware('throttle:30,1')->name('reports.activities');
+    Route::get('reports/dormitories', [SchoolReportController::class, 'dormitories'])->middleware('throttle:30,1')->name('reports.dormitories');
+    Route::get('students/{id}/history', [SchoolReportController::class, 'studentHistory'])->whereNumber('id')->name('history.student');
+    Route::get('staff/{userId}/history', [SchoolReportController::class, 'staffHistory'])->whereNumber('userId')->name('history.staff');
 });

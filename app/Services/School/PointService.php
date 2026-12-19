@@ -130,7 +130,7 @@ class PointService
                     ->get(['id', 'student_id', 'school_unit_id', 'date', 'status'])
                     ->each(function ($a) use (&$seharusnya, $jenis, $tipeHarian) {
                         $j = $jenis->get($a->status);
-                        if ($j && $j->berlakuUntukUnit($a->school_unit_id)) {
+                        if ($j && $j->berlakuUntukUnit($a->school_unit_id) && $j->berlakuPadaTanggal(Carbon::parse($a->date)->toDateString())) {
                             $seharusnya[$tipeHarian . '|' . $a->id . '|' . $j->id] = [(int) $a->student_id, $j, Carbon::parse($a->date)->toDateString(), $tipeHarian, (int) $a->id];
                         }
                     });
@@ -149,7 +149,7 @@ class PointService
                     ->whereBetween('ls.date', [$dari, $sampai])
                     ->get(['la.id', 'la.student_id', 's.school_unit_id', 'ls.date'])
                     ->each(function ($a) use (&$seharusnya, $j, $tipePelajaran) {
-                        if ($j->berlakuUntukUnit($a->school_unit_id)) {
+                        if ($j->berlakuUntukUnit($a->school_unit_id) && $j->berlakuPadaTanggal(Carbon::parse($a->date)->toDateString())) {
                             $seharusnya[$tipePelajaran . '|' . $a->id . '|' . $j->id] = [(int) $a->student_id, $j, Carbon::parse($a->date)->toDateString(), $tipePelajaran, (int) $a->id];
                         }
                     });
