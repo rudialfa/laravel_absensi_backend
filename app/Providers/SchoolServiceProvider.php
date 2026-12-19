@@ -19,6 +19,18 @@ class SchoolServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // S4d: API guru & pegawai sekolah di /api/school/v1/my + notifikasi pegawai (lewat kotak keluar, dikirim school:push)
+        if (! $this->app->routesAreCached()) {
+            \Illuminate\Support\Facades\Route::prefix('api/school/v1/my')
+                ->middleware(['api', 'auth:sanctum', 'school.api:admin,kepsek,guru,staf,musyrif'])
+                ->group(base_path('routes/api_school_my.php'));
+        }
+        $stafnotif = \App\Listeners\School\StaffNotifyListener::class;
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\LeaveRequestSubmitted::class, [$stafnotif, 'izinBaru']);
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\LeaveRequestDecided::class, [$stafnotif, 'izinPegawaiDiputuskan']);
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\BoardingLeaveSubmitted::class, [$stafnotif, 'izinAsramaBaru']);
+        \Illuminate\Support\Facades\Event::listen(\App\Events\School\BoardingLeaveOverdue::class, [$stafnotif, 'asramaTerlambat']);
+
         // S4c: API wali murid di /api/wali/v1 + notifikasi push wali (kotak keluar school_push_outbox, dikirim school:push tiap menit)
         $this->app['router']->aliasMiddleware('school.wali', \App\Http\Middleware\SchoolWaliApi::class);
         \Illuminate\Support\Facades\RateLimiter::for('wali-auth', fn (\Illuminate\Http\Request $r) => [

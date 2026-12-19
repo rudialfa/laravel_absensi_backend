@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * S4c: notifikasi push untuk wali murid.
+ * S4c: notifikasi push untuk wali murid. S4d: juga untuk guru / pegawai sekolah (antreUntukPegawai).
  *
  *   antreUntukSiswa()  kejadian -> satu baris kotak keluar per akun wali (dedupe_key unik, tidak pernah dobel)
  *   kumpulkan()        alpa, pengumuman terbit, ambang poin -> kotak keluar
@@ -75,6 +75,34 @@ class GuardianPushService
             ->pluck('u.id')
             ->map(fn ($v) => (int) $v)
             ->all();
+    }
+
+    /**
+     * S4d: notifikasi untuk pegawai sekolah (guru, wali kelas, musyrif, admin). Dikirim ke users.fcm_token
+     * yang sudah didaftarkan aplikasi lewat /api/auth/update-fcm-token (sama seperti modul company).
+     *
+     * @param array<int, int> $userIds
+     * @param array<int, int> $kecuali
+     */
+    public function antreUntukPegawai(int $companyId, array $userIds, ?int $studentId, string $jenis, string $kunci, array $isi, array $kecuali = []): int
+    {
+        if (!in_array($jenis, PushOutbox::KINDS_PEGAWAI, true)) {
+            throw new \InvalidArgumentException("Jenis notifikasi pegawai '{$jenis}' tidak dikenal.");
+        }
+        if (!$userIds || !$this->sekolahBoleh($companyId)) {
+            return 0;
+        }
+        $aktif = DB::table('users')->whereIn('id', array_unique($userIds))->where('company_id', $companyId)->where('is_active', true)
+            ->pluck('id')->map(fn ($v) => (int) $v)->all();
+        $baru = 0;
+        foreach ($aktif as $userId) {
+            if (in_array($userId, $kecuali, true)) {
+                continue;
+            }
+            $baru += $this->sisip($companyId, $userId, $studentId, $jenis, "{$kunci}:u{$userId}", $isi);
+        }
+
+        return $baru;
     }
 
     private function sisip(int $companyId, int $userId, ?int $studentId, string $jenis, string $kunci, array $isi): int
@@ -294,7 +322,13 @@ class GuardianPushService
             $o->save();
         }
 
-        $hp = GuardianDevice::where('user_id', $o->user_id)->get();
+        // HP wali (school_guardian_devices) + token HP pegawai sekolah (users.fcm_token, sama dengan modul company)
+        $hp = GuardianDevice::where('user_id', $o->user_id)->get(['id', 'fcm_token'])
+            ->map(fn ($d) => ['token' => $d->fcm_token, 'device' => $d]);
+        $tokenPegawai = DB::table('users')->where('id', $o->user_id)->whereNotNull('company_id')->value('fcm_token');
+        if ($tokenPegawai && !$hp->contains('token', $tokenPegawai)) {
+            $hp->push(['token' => $tokenPegawai, 'device' => null]);
+        }
         if ($hp->isEmpty()) {
             $this->selesai($o, 'lewati', 'no_device', 'no_token');
             $hasil['tanpa_hp']++;
@@ -314,14 +348,18 @@ class GuardianPushService
         $ok = 0;
         $galat = null;
         foreach ($hp as $d) {
-            $r = $this->pengirim->kirim($d->fcm_token, $o->title, $o->body, $payload);
+            $r = $this->pengirim->kirim($d['token'], $o->title, $o->body, $payload);
             if ($r['ok']) {
                 $ok++;
                 continue;
             }
             $galat = (string) ($r['error'] ?? 'gagal');
             if ($r['invalid_token']) {
-                $d->delete();
+                if ($d['device']) {
+                    $d['device']->delete();
+                } else {
+                    DB::table('users')->where('fcm_token', $d['token'])->update(['fcm_token' => null]);
+                }
                 $hasil['token_dibuang']++;
             }
         }
@@ -329,7 +367,8 @@ class GuardianPushService
         if ($ok > 0) {
             $this->selesai($o, 'terkirim', null, 'sent');
             $hasil['terkirim']++;
-        } elseif (!GuardianDevice::where('user_id', $o->user_id)->exists()) {
+        } elseif (!GuardianDevice::where('user_id', $o->user_id)->exists()
+            && !DB::table('users')->where('id', $o->user_id)->whereNotNull('company_id')->whereNotNull('fcm_token')->exists()) {
             $this->selesai($o, 'lewati', 'semua token tidak berlaku', 'no_token');
             $hasil['tanpa_hp']++;
         } else {
