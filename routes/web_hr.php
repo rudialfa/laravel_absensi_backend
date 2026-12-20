@@ -11,6 +11,9 @@ Route::get('/', HrDashboardController::class)->name('company.dashboard');
 // W2: data karyawan, shift & grup shift, jadwal, hari libur
 require __DIR__ . '/web_hr_data.php';
 
+// W3: payroll & pinjaman
+require __DIR__ . '/web_hr_finance.php';
+
 Route::prefix('absensi')->name('hr.attendance.')->controller(HrAttendanceController::class)->group(function () {
     Route::get('/', 'daily')->name('daily');
     Route::get('/unduh', 'dailyExport')->name('daily.export');
