@@ -95,14 +95,8 @@ class LoginController extends Controller
         $type = $user->company?->type;
         $role = $user->role;
 
-        return match (true) {
-            $type === 'company'   && $role === 'hr'       => route('company.dashboard'),
-            $type === 'company'   && $role === 'employee' => route('employee.dashboard'),
-            $type === 'pesantren' && $role === 'ustadz'   => route('pesantren.dashboard'),
-            $type === 'pesantren' && $role === 'santri'   => route('santri.dashboard'),
-            $type === 'school'    && $role === 'teacher'  => route('school.dashboard'),
-            $type === 'school'    && $role === 'student'  => route('student.dashboard'),
-            default => route('login.form'),
-        };
+        // W1: halaman awal web per peran (HR -> /hr, admin/guru sekolah -> /sekolah, ustadz -> /pondok,
+        // peran yang hanya memakai aplikasi HP -> /aplikasi). Route lama di bawah tidak pernah ada.
+        return \App\Support\Web\TenantHome::rumah($user);
     }
 }

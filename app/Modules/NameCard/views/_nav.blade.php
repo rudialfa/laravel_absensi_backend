@@ -6,6 +6,7 @@
     <a href="{{ route('namecard.index') }}" @class(['on' => request()->routeIs('namecard.index')])>Kartu nama perusahaan</a>
     <a href="{{ route('namecard.admin.index') }}" @class(['on' => request()->routeIs('namecard.admin.*')])>Kelola template</a>
   @else
+    <a href="{{ route('company.dashboard') }}">Dashboard HR</a>
     <a href="{{ route('namecard.index') }}" @class(['on' => request()->routeIs('namecard.index')])>Kartu nama</a>
     <a href="{{ route('namecard.packages') }}" @class(['on' => request()->routeIs('namecard.packages', 'namecard.invoice')])>Paket &amp; pembelian</a>
     <a href="{{ route('company.scan.index') }}" @class(['on' => request()->routeIs('company.scan.*')])>Absen scan</a>
