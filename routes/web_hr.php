@@ -14,6 +14,9 @@ require __DIR__ . '/web_hr_data.php';
 // W3: payroll & pinjaman
 require __DIR__ . '/web_hr_finance.php';
 
+// W3b: laporan kerja, KPI, catatan HR
+require __DIR__ . '/web_hr_reports.php';
+
 Route::prefix('absensi')->name('hr.attendance.')->controller(HrAttendanceController::class)->group(function () {
     Route::get('/', 'daily')->name('daily');
     Route::get('/unduh', 'dailyExport')->name('daily.export');
