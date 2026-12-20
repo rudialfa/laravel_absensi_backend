@@ -58,6 +58,11 @@
                 ['route' => 'namecard.admin.index', 'active' => 'namecard.admin.*', 'icon' => 'fa-th', 'label' => 'Template Kartu'],
             ],
 
+            // H3: absen scan QR kartu nama
+            'Absen Scan' => [
+                ['route' => 'superadmin.scan.index', 'active' => 'superadmin.scan.*', 'icon' => 'fa-qrcode', 'label' => 'Stasiun Scan'],
+            ],
+
             'Monitoring Data Tenant' => [
                 [
                     'dropdown' => true, 'icon' => 'fa-briefcase', 'label' => 'Karyawan',

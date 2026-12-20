@@ -195,6 +195,9 @@ class EmployeeAttendanceController extends Controller
         // Izin yang sudah di-approve untuk hari ini
         $permissions = $this->rules->approvedPermissionsOn($user->id, $company->id, $today);
         $dinasLuar   = $this->rules->findDinasLuar($permissions);
+        if ($tolak = \App\Services\CompanyScan\ScanPolicy::tolakAbsenHp($company, $dinasLuar)) {
+            return $tolak; // H3: absen HP di kantor ditolak bila HR mewajibkan scan kartu (dinas luar tetap boleh)
+        }
 
         // Lokasi
         $distanceM = $this->rules->distanceMeters($company, (float) $request->latitude, (float) $request->longitude);
@@ -314,6 +317,9 @@ class EmployeeAttendanceController extends Controller
         $workDate    = $attendance->date->toDateString();
         $permissions = $this->rules->approvedPermissionsOn($user->id, $company->id, $workDate);
         $dinasLuar   = $this->rules->findDinasLuar($permissions);
+        if ($tolak = \App\Services\CompanyScan\ScanPolicy::tolakAbsenHp($company, $dinasLuar)) {
+            return $tolak; // H3: check-out HP ditolak bila HR mewajibkan scan kartu (dinas luar tetap boleh)
+        }
 
         $distanceM = $this->rules->distanceMeters($company, (float) $request->latitude, (float) $request->longitude);
         $radiusM   = $this->rules->radiusMeters($company);
