@@ -67,6 +67,7 @@ class InvoiceService
     {
         return SubscriptionInvoice::where('company_id', $company->id)
             ->pending()
+            ->where('purpose', 'subscription') // H2: tagihan kartu nama bukan tagihan langganan
             ->with('vaPayment')
             ->latest('issued_at')
             ->first();

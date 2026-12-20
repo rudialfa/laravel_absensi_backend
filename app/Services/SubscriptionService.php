@@ -82,6 +82,11 @@ class SubscriptionService
      */
     public function activateFromInvoice(SubscriptionInvoice $invoice): CompanySubscription
     {
+        // H2: tagihan kartu nama (sekali bayar) mengaktifkan paket kartu nama saja, langganan TIDAK diperpanjang
+        if (\App\Modules\NameCard\Services\NameCardBilling::untukKartuNama($invoice)) {
+            return app(\App\Modules\NameCard\Services\NameCardBilling::class)->setelahLunas($invoice);
+        }
+
         $company      = $invoice->company;
         $plan         = $invoice->plan;
         $subscription = $company->subscriptions()->first();

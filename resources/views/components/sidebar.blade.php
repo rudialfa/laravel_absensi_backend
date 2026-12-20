@@ -52,6 +52,12 @@
                 ['route' => 'superadmin.hardware.prices', 'active' => 'superadmin.hardware.prices', 'icon' => 'fa-tags', 'label' => 'Harga & Paket'],
             ],
 
+            // H2: kartu nama karyawan company
+            'Kartu Nama' => [
+                ['route' => 'superadmin.namecard.index', 'active' => 'superadmin.namecard.*', 'icon' => 'fa-id-card', 'label' => 'Paket Kartu Nama'],
+                ['route' => 'namecard.admin.index', 'active' => 'namecard.admin.*', 'icon' => 'fa-th', 'label' => 'Template Kartu'],
+            ],
+
             'Monitoring Data Tenant' => [
                 [
                     'dropdown' => true, 'icon' => 'fa-briefcase', 'label' => 'Karyawan',

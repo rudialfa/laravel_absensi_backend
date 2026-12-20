@@ -1,0 +1,264 @@
+{
+  "v": 1,
+  "w": 54,
+  "h": 85.6,
+  "theme": {
+    "primary": "#386641",
+    "accent": "#a7c957",
+    "text": "#20321f"
+  },
+  "sides": {
+    "front": {
+      "bg": "#fbfaf3",
+      "els": [
+        {
+          "t": "curve",
+          "x": 0,
+          "y": 42,
+          "w": 54,
+          "h": 43.6,
+          "pts": [
+            [
+              0,
+              0.25
+            ],
+            [
+              0.5,
+              0.05
+            ],
+            [
+              1,
+              0.3
+            ]
+          ],
+          "mode": "down",
+          "thick": 1,
+          "fill": "$accent",
+          "opacity": 0.35
+        },
+        {
+          "t": "curve",
+          "x": 0,
+          "y": 50,
+          "w": 54,
+          "h": 35.6,
+          "pts": [
+            [
+              0,
+              0.1
+            ],
+            [
+              0.5,
+              0.3
+            ],
+            [
+              1,
+              0.05
+            ]
+          ],
+          "mode": "down",
+          "thick": 1,
+          "fill": "$accent",
+          "opacity": 0.8
+        },
+        {
+          "t": "curve",
+          "x": 0,
+          "y": 60,
+          "w": 54,
+          "h": 25.6,
+          "pts": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.5,
+              0.08
+            ],
+            [
+              1,
+              0.35
+            ]
+          ],
+          "mode": "down",
+          "thick": 1,
+          "fill": "$primary",
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 4,
+          "y": 4.5,
+          "w": 46,
+          "h": 3.88,
+          "text": "{company.name}",
+          "size": 3.1,
+          "fill": "$primary",
+          "align": "center",
+          "weight": 700,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "photo",
+          "x": 16,
+          "y": 10.5,
+          "w": 22,
+          "h": 26,
+          "r": 11
+        },
+        {
+          "t": "text",
+          "x": 3,
+          "y": 38.6,
+          "w": 48,
+          "h": 5.38,
+          "text": "{employee.name}",
+          "size": 4.3,
+          "fill": "$text",
+          "align": "center",
+          "weight": 700,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 3,
+          "y": 44.4,
+          "w": 48,
+          "h": 3.38,
+          "text": "{employee.position}",
+          "size": 2.7,
+          "fill": "$text",
+          "align": "center",
+          "weight": 600,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "qr",
+          "x": 14.5,
+          "y": 53,
+          "w": 25,
+          "h": 25
+        },
+        {
+          "t": "text",
+          "x": 3,
+          "y": 79.6,
+          "w": 48,
+          "h": 3.38,
+          "text": "{employee.code}",
+          "size": 2.7,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 600,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        }
+      ]
+    },
+    "back": {
+      "bg": "$primary",
+      "els": [
+        {
+          "t": "logo",
+          "x": 19.0,
+          "y": 18.799999999999997,
+          "w": 16,
+          "h": 13
+        },
+        {
+          "t": "text",
+          "x": 4,
+          "y": 34.3,
+          "w": 46,
+          "h": 4.5,
+          "text": "{company.name}",
+          "size": 3.6,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 700,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 40.3,
+          "w": 44,
+          "h": 9.0,
+          "text": "{company.address}",
+          "size": 2.4,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 3,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 49.8,
+          "w": 44,
+          "h": 3.0,
+          "text": "{company.phone}",
+          "size": 2.4,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 53.3,
+          "w": 44,
+          "h": 3.0,
+          "text": "{company.website}",
+          "size": 2.4,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "rect",
+          "x": 21.0,
+          "y": 58.3,
+          "w": 12,
+          "h": 0.4,
+          "fill": "$accent",
+          "opacity": 1,
+          "r": 0
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 60.3,
+          "w": 44,
+          "h": 5.5,
+          "text": "Jika kartu ini ditemukan, mohon kembalikan ke alamat di atas.",
+          "size": 2.2,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 2,
+          "upper": false,
+          "opacity": 0.8
+        }
+      ]
+    }
+  }
+}

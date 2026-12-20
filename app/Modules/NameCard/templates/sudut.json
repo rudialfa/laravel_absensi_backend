@@ -1,0 +1,216 @@
+{
+  "v": 1,
+  "w": 54,
+  "h": 85.6,
+  "theme": {
+    "primary": "#2f5d50",
+    "accent": "#f3a712",
+    "text": "#1d2a26"
+  },
+  "sides": {
+    "front": {
+      "bg": "#faf8f2",
+      "els": [
+        {
+          "t": "ellipse",
+          "x": 24,
+          "y": -22,
+          "w": 52,
+          "h": 52,
+          "fill": "$primary",
+          "opacity": 1
+        },
+        {
+          "t": "ellipse",
+          "x": 40,
+          "y": 16,
+          "w": 10,
+          "h": 10,
+          "fill": "$accent",
+          "opacity": 1
+        },
+        {
+          "t": "ellipse",
+          "x": -14,
+          "y": 66,
+          "w": 30,
+          "h": 30,
+          "fill": "$accent",
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 5,
+          "w": 24,
+          "h": 7.5,
+          "text": "{company.name}",
+          "size": 3,
+          "fill": "$text",
+          "align": "left",
+          "weight": 700,
+          "lines": 2,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "photo",
+          "x": 5,
+          "y": 15,
+          "w": 23,
+          "h": 27,
+          "r": 3
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 44.5,
+          "w": 45,
+          "h": 5.5,
+          "text": "{employee.name}",
+          "size": 4.4,
+          "fill": "$text",
+          "align": "left",
+          "weight": 700,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 50.4,
+          "w": 45,
+          "h": 3.5,
+          "text": "{employee.position}",
+          "size": 2.8,
+          "fill": "$primary",
+          "align": "left",
+          "weight": 600,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 59,
+          "w": 19,
+          "h": 3.5,
+          "text": "{employee.code}",
+          "size": 2.8,
+          "fill": "$text",
+          "align": "left",
+          "weight": 600,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "qr",
+          "x": 26,
+          "y": 57.6,
+          "w": 25,
+          "h": 25
+        }
+      ]
+    },
+    "back": {
+      "bg": "$primary",
+      "els": [
+        {
+          "t": "logo",
+          "x": 19.0,
+          "y": 18.799999999999997,
+          "w": 16,
+          "h": 13
+        },
+        {
+          "t": "text",
+          "x": 4,
+          "y": 34.3,
+          "w": 46,
+          "h": 4.5,
+          "text": "{company.name}",
+          "size": 3.6,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 700,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 40.3,
+          "w": 44,
+          "h": 9.0,
+          "text": "{company.address}",
+          "size": 2.4,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 3,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 49.8,
+          "w": 44,
+          "h": 3.0,
+          "text": "{company.phone}",
+          "size": 2.4,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 53.3,
+          "w": 44,
+          "h": 3.0,
+          "text": "{company.website}",
+          "size": 2.4,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 1,
+          "upper": false,
+          "opacity": 1
+        },
+        {
+          "t": "rect",
+          "x": 21.0,
+          "y": 58.3,
+          "w": 12,
+          "h": 0.4,
+          "fill": "$accent",
+          "opacity": 1,
+          "r": 0
+        },
+        {
+          "t": "text",
+          "x": 5,
+          "y": 60.3,
+          "w": 44,
+          "h": 5.5,
+          "text": "Jika kartu ini ditemukan, mohon kembalikan ke alamat di atas.",
+          "size": 2.2,
+          "fill": "#ffffff",
+          "align": "center",
+          "weight": 400,
+          "lines": 2,
+          "upper": false,
+          "opacity": 0.8
+        }
+      ]
+    }
+  }
+}

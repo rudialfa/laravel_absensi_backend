@@ -24,7 +24,8 @@ class HardwareBillingService
 {
     public function lampirkan(SubscriptionInvoice $inv): int
     {
-        if ($inv->status !== 'pending' || !$inv->plan_id) {
+        // H2: biaya hardware hanya ditempel ke tagihan langganan (bukan tagihan kartu nama)
+        if ($inv->status !== 'pending' || !$inv->plan_id || ($inv->purpose ?? 'subscription') !== 'subscription') {
             return 0;
         }
         $penyerahan = Assignment::with('device.type')->where('company_id', $inv->company_id)->whereIn('status', ['assigned', 'active'])->orderBy('id')->get();
@@ -84,6 +85,9 @@ class HardwareBillingService
 
     public function tandaiLunas(SubscriptionInvoice $inv): void
     {
+        if (($inv->purpose ?? 'subscription') !== 'subscription') {
+            return; // H2: tagihan kartu nama tidak menyentuh hardware
+        }
         foreach (InvoiceItem::where('invoice_id', $inv->id)->whereNotNull('hardware_assignment_id')->get() as $item) {
             $a = Assignment::whereKey($item->hardware_assignment_id)->lockForUpdate()->first();
             if (!$a) {
