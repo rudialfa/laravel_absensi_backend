@@ -7,3 +7,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/aplikasi', [TenantHomeController::class, 'appOnly'])->name('tenant.app-only');
 Route::get('/sekolah', [TenantHomeController::class, 'school'])->middleware(['active', 'tenant.web:school,admin,kepsek,guru,staf,musyrif'])->name('school.web.dashboard');
 Route::get('/pondok', [TenantHomeController::class, 'pondok'])->middleware(['active', 'tenant.web:pesantren,ustadz'])->name('pondok.web.dashboard');
+
+// W4: web admin sekolah (siswa, kelas, wali murid, kartu RFID; menu tahap berikutnya menambah file route di grup ini).
+// SchoolWeb: konteks sekolah (data hanya milik sekolah ini) + audit sumber "web", sama seperti API sekolah.
+Route::prefix('sekolah')->name('school.web.')
+    ->middleware(['active', 'tenant.web:school,admin,kepsek', \App\Http\Middleware\SchoolWeb::class])
+    ->group(function () {
+        require __DIR__ . '/web_school_data.php';
+    });

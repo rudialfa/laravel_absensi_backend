@@ -17,7 +17,7 @@ class TenantHomeController extends Controller
         return view('pages.tenant.home', [
             'judul' => 'Dashboard Sekolah',
             'pesan' => in_array($request->user()->role, ['admin', 'kepsek'], true)
-                ? 'Menu web admin sekolah (siswa, kelas, wali, kartu RFID, absensi, izin, pengumuman, jadwal, keuangan) sedang disiapkan dan akan muncul di menu samping satu per satu. Sementara itu, gunakan aplikasi HP.'
+                ? 'Data siswa, kelas, wali murid, dan kartu RFID sudah bisa dikelola dari menu samping. Menu lain (absensi, izin, pengumuman, jadwal, keuangan) menyusul satu per satu; sementara itu gunakan aplikasi HP.'
                 : 'Menu web guru & staf sedang disiapkan. Sementara itu, gunakan aplikasi HP.',
         ]);
     }

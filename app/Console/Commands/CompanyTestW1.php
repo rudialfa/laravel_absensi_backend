@@ -336,7 +336,7 @@ class CompanyTestW1 extends Command
         $badge = collect($mHr['Persetujuan'] ?? [])->pluck('badge', 'label')->all();
         $this->cek(in_array('Rekap Bulanan', $label, true) && in_array('Absen Scan Kartu', $label, true) && (Route::has('hr.payrolls.index') || ! in_array('Payroll', $label, true))
             && ($badge['Izin'] ?? -1) === 0 && ($badge['Cuti'] ?? -1) === 0 && ($badge['Lembur'] ?? -1) === 0
-            && TenantMenu::untuk($e1) === [] && array_keys(TenantMenu::untuk($adm)) === ['Utama'],
+            && TenantMenu::untuk($e1) === [] && (Route::has('school.web.students.index') || array_keys(TenantMenu::untuk($adm)) === ['Utama']),
             '6.1 Menu HR lengkap untuk W1 dengan angka menunggu; menu yang belum dibuat tersembunyi; karyawan tanpa menu', json_encode($badge));
     }
 
