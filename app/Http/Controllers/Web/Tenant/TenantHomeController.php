@@ -14,6 +14,11 @@ class TenantHomeController extends Controller
 {
     public function school(Request $request)
     {
+        // W5: admin & kepala sekolah melihat dashboard absensi hari ini
+        if (in_array($request->user()->role, ['admin', 'kepsek'], true)) {
+            return app(\App\Http\Controllers\Web\School\DashboardController::class)->index($request);
+        }
+
         return view('pages.tenant.home', [
             'judul' => 'Dashboard Sekolah',
             'pesan' => in_array($request->user()->role, ['admin', 'kepsek'], true)

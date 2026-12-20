@@ -14,4 +14,6 @@ Route::prefix('sekolah')->name('school.web.')
     ->middleware(['active', 'tenant.web:school,admin,kepsek', \App\Http\Middleware\SchoolWeb::class])
     ->group(function () {
         require __DIR__ . '/web_school_data.php';
+        // W5: absensi siswa & guru, jam sekolah & hari libur, alat RFID
+        require __DIR__ . '/web_school_attendance.php';
     });

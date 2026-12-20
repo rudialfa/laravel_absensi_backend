@@ -91,6 +91,8 @@ class TenantMenu
             'Absensi' => [
                 ['route' => 'school.web.attendance.index', 'active' => 'school.web.attendance.*', 'icon' => 'fa-calendar-check', 'label' => 'Absensi Siswa'],
                 ['route' => 'school.web.staff-attendance.index', 'active' => 'school.web.staff-attendance.*', 'icon' => 'fa-user-clock', 'label' => 'Absensi Guru & Staf'],
+                ['route' => 'school.web.settings.index', 'active' => 'school.web.settings.*', 'icon' => 'fa-business-time', 'label' => 'Jam Sekolah & Libur'],
+                ['route' => 'school.web.devices.index', 'active' => 'school.web.devices.*', 'icon' => 'fa-wifi', 'label' => 'Alat RFID'],
             ],
             'Kesiswaan' => [
                 ['route' => 'school.web.permissions.index', 'active' => 'school.web.permissions.*', 'icon' => 'fa-user-check', 'label' => 'Izin'],
