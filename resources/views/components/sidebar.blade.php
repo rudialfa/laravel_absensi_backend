@@ -44,6 +44,14 @@
                 ['route' => 'superadmin.va-logs.index', 'active' => 'superadmin.va-logs.*', 'icon' => 'fa-exchange-alt', 'label' => 'Log Callback Bank'],
             ],
 
+            // H1: inventaris & sewa hardware
+            'Hardware' => [
+                ['route' => 'superadmin.hardware.index', 'active' => 'superadmin.hardware.index', 'icon' => 'fa-microchip', 'label' => 'Inventaris Alat'],
+                ['route' => 'superadmin.hardware.withdrawals', 'active' => 'superadmin.hardware.withdrawals', 'icon' => 'fa-truck-loading', 'label' => 'Harus Ditarik'],
+                ['route' => 'superadmin.hardware.customers', 'active' => 'superadmin.hardware.customers', 'icon' => 'fa-building', 'label' => 'Cara Absen Pelanggan'],
+                ['route' => 'superadmin.hardware.prices', 'active' => 'superadmin.hardware.prices', 'icon' => 'fa-tags', 'label' => 'Harga & Paket'],
+            ],
+
             'Monitoring Data Tenant' => [
                 [
                     'dropdown' => true, 'icon' => 'fa-briefcase', 'label' => 'Karyawan',
