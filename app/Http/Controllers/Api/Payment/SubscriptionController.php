@@ -27,6 +27,8 @@ class SubscriptionController extends Controller
         $plans = SubscriptionPlan::active()
             // S8a: hanya paket umum + paket khusus jenis lembaga pengguna
             ->when(auth()->user()?->company?->type, fn ($q, $jenis) => $q->where(fn ($w) => $w->whereNull('company_type')->orWhere('company_type', $jenis)))
+            // H1: pelanggan hardware melihat paket khusus solusinya (bila ada); pelanggan software tetap paket umum
+            ->tap(fn ($q) => \App\Services\Hardware\HardwareSolution::saringPaket($q, auth()->user()?->company))
             ->orderBy('sort_order')
             ->get()
             ->map(fn($plan) => [

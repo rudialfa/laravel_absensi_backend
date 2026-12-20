@@ -101,8 +101,9 @@
                                                     ({{ $invoice->plan->duration_days }} hari)
                                                 @endif
                                             </td>
-                                            <td class="text-right">{{ $rupiah($invoice->subtotal) }}</td>
+                                            <td class="text-right">{{ $rupiah((float) $invoice->subtotal - \App\Services\Hardware\HardwareBillingService::totalTagihan($invoice->id)) }}</td>
                                         </tr>
+                                        @include('pages.superadmin.hardware._invoice_items', ['invoice' => $invoice])
                                         @if ((float) $invoice->discount_amount > 0)
                                             <tr>
                                                 <td>

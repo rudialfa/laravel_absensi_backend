@@ -172,6 +172,7 @@ return [
         App\Providers\RouteServiceProvider::class,
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
+        App\Providers\HardwareServiceProvider::class,
     ])->toArray(),
 
     /*
