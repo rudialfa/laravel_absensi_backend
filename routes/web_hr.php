@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Route;
 // W1: web HR company (prefix /hr, middleware tenant.web:company,hr)
 Route::get('/', HrDashboardController::class)->name('company.dashboard');
 
+// W2: data karyawan, shift & grup shift, jadwal, hari libur
+require __DIR__ . '/web_hr_data.php';
+
 Route::prefix('absensi')->name('hr.attendance.')->controller(HrAttendanceController::class)->group(function () {
     Route::get('/', 'daily')->name('daily');
     Route::get('/unduh', 'dailyExport')->name('daily.export');

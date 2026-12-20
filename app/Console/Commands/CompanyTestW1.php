@@ -227,7 +227,7 @@ class CompanyTestW1 extends Command
             '3.2 Halaman absensi harian: filter status & cari nama; tanggal masa depan kembali ke hari ini; data perusahaan lain tidak tampil', "{$k1}/{$k2}/{$k3}");
         [$k1, $h1] = $this->web($hr, 'GET', '/hr');
         $this->cek($k1 === 200 && str_contains($h1, 'Budi Web') && str_contains($h1, 'Dewi Web') && str_contains($h1, 'Menunggu persetujuan')
-            && ! str_contains($h1, 'Payroll') && ! str_contains($h1, 'Data Karyawan') && str_contains($h1, 'Kartu Nama'),
+            && (Route::has('hr.payrolls.index') || ! str_contains($h1, 'Payroll')) && str_contains($h1, 'Kartu Nama'),
             '3.3 Dashboard HR: absen terbaru, belum absen, ringkas persetujuan; menu tahap berikutnya belum tampil');
 
         // ---------- 4. Rekap, riwayat, unduhan ----------
@@ -334,7 +334,7 @@ class CompanyTestW1 extends Command
         $mHr = TenantMenu::untuk($hr->fresh());
         $label = collect($mHr)->flatten(1)->pluck('label')->all();
         $badge = collect($mHr['Persetujuan'] ?? [])->pluck('badge', 'label')->all();
-        $this->cek(in_array('Rekap Bulanan', $label, true) && in_array('Absen Scan Kartu', $label, true) && ! in_array('Payroll', $label, true)
+        $this->cek(in_array('Rekap Bulanan', $label, true) && in_array('Absen Scan Kartu', $label, true) && (Route::has('hr.payrolls.index') || ! in_array('Payroll', $label, true))
             && ($badge['Izin'] ?? -1) === 0 && ($badge['Cuti'] ?? -1) === 0 && ($badge['Lembur'] ?? -1) === 0
             && TenantMenu::untuk($e1) === [] && array_keys(TenantMenu::untuk($adm)) === ['Utama'],
             '6.1 Menu HR lengkap untuk W1 dengan angka menunggu; menu yang belum dibuat tersembunyi; karyawan tanpa menu', json_encode($badge));
