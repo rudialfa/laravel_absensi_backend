@@ -16,4 +16,6 @@ Route::prefix('sekolah')->name('school.web.')
         require __DIR__ . '/web_school_data.php';
         // W5: absensi siswa & guru, jam sekolah & hari libur, alat RFID
         require __DIR__ . '/web_school_attendance.php';
+        // W6: izin, pengumuman, poin
+        require __DIR__ . '/web_school_affairs.php';
     });
