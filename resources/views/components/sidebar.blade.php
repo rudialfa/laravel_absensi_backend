@@ -98,6 +98,15 @@
                 ],
             ],
 
+            // B2
+            'Website' => [
+                ['route' => 'superadmin.website.index', 'active' => 'superadmin.website.index', 'icon' => 'fa-pen-nib', 'label' => 'Konten Website'],
+                ['route' => 'superadmin.website.posts.index', 'active' => 'superadmin.website.posts.*', 'icon' => 'fa-newspaper', 'label' => 'Blog'],
+                ['route' => 'superadmin.website.categories.index', 'active' => 'superadmin.website.categories.*', 'icon' => 'fa-folder', 'label' => 'Kategori Blog'],
+                ['route' => 'superadmin.website.messages.index', 'active' => 'superadmin.website.messages.*', 'icon' => 'fa-inbox', 'label' => 'Pesan Masuk',
+                    'badge' => (function () { try { return \App\Models\Website\ContactMessage::where('status', 'baru')->count(); } catch (\Throwable $e) { return 0; } })()],
+            ],
+
             'Konten & Dukungan' => [
                 ['route' => 'superadmin.support-tickets.index', 'active' => 'superadmin.support-tickets.*', 'icon' => 'fa-headset', 'label' => 'Tiket Bantuan', 'badge' => $openTickets],
                 ['route' => 'superadmin.help-articles.index', 'active' => 'superadmin.help-articles.*', 'icon' => 'fa-question-circle', 'label' => 'Bantuan / FAQ'],

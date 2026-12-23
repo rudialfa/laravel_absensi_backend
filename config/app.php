@@ -177,6 +177,7 @@ return [
         App\Providers\CompanyScanServiceProvider::class,
         App\Providers\TenantWebServiceProvider::class,
         App\Providers\BrandServiceProvider::class,
+        App\Providers\WebsiteServiceProvider::class,
     ])->toArray(),
 
     /*
