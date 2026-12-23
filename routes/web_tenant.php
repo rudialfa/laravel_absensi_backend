@@ -25,3 +25,10 @@ Route::prefix('sekolah')->name('school.web.')
         // W8a: guru & staf
         require __DIR__ . '/web_school_staff.php';
     });
+
+// W8b: menu guru, staf, musyrif ("Tugas Saya"): mengajar, wali kelas, absen saya
+Route::prefix('sekolah/saya')->name('school.web.my.')
+    ->middleware(['active', 'tenant.web:school,guru,staf,musyrif', \App\Http\Middleware\SchoolWeb::class])
+    ->group(function () {
+        require __DIR__ . '/web_school_my.php';
+    });

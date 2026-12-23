@@ -23,7 +23,7 @@ class TenantHomeController extends Controller
             'judul' => 'Dashboard Sekolah',
             'pesan' => in_array($request->user()->role, ['admin', 'kepsek'], true)
                 ? 'Data siswa, kelas, wali murid, dan kartu RFID sudah bisa dikelola dari menu samping. Menu lain (absensi, izin, pengumuman, jadwal, keuangan) menyusul satu per satu; sementara itu gunakan aplikasi HP.'
-                : 'Menu web guru & staf sedang disiapkan. Sementara itu, gunakan aplikasi HP.',
+                : 'Gunakan menu Tugas Saya di samping: Mengajar (buka pertemuan, daftar hadir, jurnal), Wali Kelas (absensi kelas, izin & poin siswa), dan Absen Saya. Absen masuk / pulang tetap dengan tap kartu di alat sekolah.',
         ]);
     }
 
