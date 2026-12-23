@@ -39,4 +39,6 @@ Route::prefix('pondok')->name('pondok.web.')
     ->middleware(['active', 'tenant.web:pesantren,ustadz'])
     ->group(function () {
         require __DIR__ . '/web_pondok.php';
+        // W9b: catatan santri, laporan & nilai, jadwal, hari libur, pengaturan pondok
+        require __DIR__ . '/web_pondok_more.php';
     });

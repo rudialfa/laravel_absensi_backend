@@ -156,6 +156,24 @@
 </head>
 
 <body>
+    @php
+        // W9b: controller exportAllPdf mengirim $summaryData (per santri), view ini membaca $attendances / $stats.
+        // Susun dari summaryData bila belum ada, supaya PDF rekap (web & aplikasi HP ustadz) tidak error.
+        if (! isset($attendances)) {
+            $attendances = collect($summaryData ?? [])->flatMap(function ($r) {
+                return collect($r['attendances'] ?? [])->each(fn ($a) => $a->setRelation('user', $r['santri'] ?? null));
+            })->values();
+        }
+        if (! isset($stats)) {
+            $stats = [
+                'total' => $attendances->count(),
+                'on_time' => $attendances->where('status', 'on_time')->count(),
+                'late' => $attendances->where('status', 'late')->count(),
+                'absent' => $attendances->where('status', 'absent')->count(),
+                'permission' => $attendances->where('status', 'permission')->count(),
+            ];
+        }
+    @endphp
     <div class="header">
         @if (!empty($company->image_url))
             <img class="logo" src="{{ public_path($company->image_url) }}" alt="Logo">

@@ -130,6 +130,16 @@ class TenantMenu
                 ['route' => 'pondok.web.permissions.index', 'active' => 'pondok.web.permissions.*', 'icon' => 'fa-user-check', 'label' => 'Izin'],
                 ['route' => 'pondok.web.mutabaah.index', 'active' => 'pondok.web.mutabaah.*', 'icon' => 'fa-quran', 'label' => "Mutaba'ah & Tahfidz"],
             ],
+            // W9b
+            'Pembinaan' => [
+                ['route' => 'pondok.web.notes.index', 'active' => 'pondok.web.notes.*', 'icon' => 'fa-sticky-note', 'label' => 'Catatan Santri'],
+                ['route' => 'pondok.web.reports.index', 'active' => 'pondok.web.reports.*', 'icon' => 'fa-clipboard-list', 'label' => 'Laporan & Nilai'],
+            ],
+            'Pondok' => [
+                ['route' => 'pondok.web.schedules.index', 'active' => 'pondok.web.schedules.*', 'icon' => 'fa-calendar-alt', 'label' => 'Jadwal'],
+                ['route' => 'pondok.web.holidays.index', 'active' => 'pondok.web.holidays.*', 'icon' => 'fa-umbrella-beach', 'label' => 'Hari Libur'],
+                ['route' => 'pondok.web.settings.index', 'active' => 'pondok.web.settings.*', 'icon' => 'fa-cog', 'label' => 'Pengaturan'],
+            ],
         ];
     }
 }
