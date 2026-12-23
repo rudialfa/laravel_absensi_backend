@@ -5,7 +5,7 @@
 @endphp
 <div class="main-sidebar sidebar-style-2">
     <aside id="sidebar-wrapper">
-        <div class="sidebar-brand"><a href="{{ $rumah }}">{{ \Illuminate\Support\Str::limit($me->company?->name ?? 'Absen Pintar', 22) }}</a></div>
+        <div class="sidebar-brand"><a href="{{ $rumah }}">{{ \Illuminate\Support\Str::limit($me->company?->name ?? \App\Support\Brand::name(), 22) }}</a></div>
         <div class="sidebar-brand sidebar-brand-sm"><a href="{{ $rumah }}">{{ strtoupper(mb_substr($me->company?->name ?? 'AP', 0, 2)) }}</a></div>
         <ul class="sidebar-menu">
             @foreach ($menuLembaga as $grup => $items)

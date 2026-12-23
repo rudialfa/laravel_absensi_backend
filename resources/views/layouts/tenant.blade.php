@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title') &mdash; {{ auth()->user()?->company?->name ?? 'Absen Pintar' }}</title>
+    <title>@yield('title') &mdash; {{ auth()->user()?->company?->name ?? \App\Support\Brand::name() }}</title>
     <link rel="stylesheet" href="{{ asset('backend/asset/library/bootstrap/dist/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
         integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
@@ -13,6 +13,7 @@
     @stack('style')
     <link rel="stylesheet" href="{{ asset('backend/asset/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('backend/asset/css/components.css') }}">
+    @include('partials.brand-head')
     <style>
         .tw-stat { display:flex; align-items:center; gap:.9rem; }
         .tw-stat .ikon { width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.15rem; flex:0 0 46px; }

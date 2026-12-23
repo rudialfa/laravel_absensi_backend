@@ -176,6 +176,7 @@ return [
         App\Modules\NameCard\Providers\NameCardServiceProvider::class,
         App\Providers\CompanyScanServiceProvider::class,
         App\Providers\TenantWebServiceProvider::class,
+        App\Providers\BrandServiceProvider::class,
     ])->toArray(),
 
     /*

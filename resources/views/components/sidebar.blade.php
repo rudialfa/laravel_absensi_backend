@@ -110,6 +110,8 @@
                 ['route' => 'superadmin.audit-logs', 'active' => 'superadmin.audit-logs*', 'icon' => 'fa-history', 'label' => 'Audit Log'],
                 ['route' => 'superadmin.jobs.index', 'active' => 'superadmin.jobs.*', 'icon' => 'fa-tasks', 'label' => 'Antrian Job'],
                 ['route' => 'superadmin.settings.show', 'active' => 'superadmin.settings.*', 'icon' => 'fa-cog', 'label' => 'Pengaturan Sistem'],
+                // B1
+                ['route' => 'superadmin.branding.show', 'active' => 'superadmin.branding.*', 'icon' => 'fa-palette', 'label' => 'Identitas Aplikasi'],
             ],
         ];
 
@@ -137,10 +139,10 @@
 <div class="main-sidebar sidebar-style-2">
     <aside id="sidebar-wrapper">
         <div class="sidebar-brand">
-            <a href="{{ $role === 'superadmin' ? $safeRoute('superadmin.dashboard') : '#' }}">Absen Pintar</a>
+            <a href="{{ $role === 'superadmin' ? $safeRoute('superadmin.dashboard') : '#' }}">{{ \App\Support\Brand::name() }}</a>
         </div>
         <div class="sidebar-brand sidebar-brand-sm">
-            <a href="{{ $role === 'superadmin' ? $safeRoute('superadmin.dashboard') : '#' }}">AP</a>
+            <a href="{{ $role === 'superadmin' ? $safeRoute('superadmin.dashboard') : '#' }}">{{ \App\Support\Brand::initials() }}</a>
         </div>
 
         <ul class="sidebar-menu">

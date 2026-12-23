@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no"
         name="viewport">
-    <title>@yield('title') &mdash; Absensi</title>
+    <title>@yield('title') &mdash; {{ \App\Support\Brand::name() }}</title>
 
     <!-- General CSS Files -->
     <link rel="stylesheet"
@@ -23,6 +23,7 @@
         href="{{ asset('backend/asset/css/style.css') }}">
     <link rel="stylesheet"
         href="{{ asset('backend/asset/css/components.css') }}">
+    @include('partials.brand-head')
     <!-- Start GA -->
     <script async
         src="https://www.googletagmanager.com/gtag/js?id=UA-94034622-3"></script>
@@ -49,9 +50,9 @@
             {{-- Bagian kiri: logo atau ilustrasi --}}
             <div class="col-md-6 d-none d-md-flex align-items-center justify-content-center bg-primary text-white">
                 <div class="text-center">
-                    <img src="{{ asset('backend/asset/img/absen-fill.svg') }}" alt="logo" width="200" class="mb-4">
-                    <h3>Selamat Datang di <br><strong>Absen Pintar</strong></h3>
-                    <p class="mt-3">Solusi absensi cerdas untuk perusahaan modern.</p>
+                    <img src="{{ \App\Support\Brand::logoWhite() }}" alt="{{ \App\Support\Brand::name() }}" style="max-width:220px;max-height:140px;object-fit:contain" class="mb-4">
+                    <h3>Selamat Datang di <br><strong>{{ \App\Support\Brand::name() }}</strong></h3>
+                    <p class="mt-3">{{ \App\Support\Brand::tagline() }}</p>
                 </div>
             </div>
 

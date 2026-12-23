@@ -104,6 +104,10 @@ class SchoolDemo extends Command
             return self::FAILURE;
         }
 
+        // Antrean notifikasi push untuk akun demo (tidak punya HP) dibuang, supaya tidak menggantung
+        // dan tidak mengganggu test school:test-s4c / s4d yang memeriksa seluruh antrean.
+        DB::table('school_push_outbox')->whereIn('company_id', Company::where('email', 'like', '%' . self::EMAIL_SEKOLAH)->pluck('id'))->delete();
+
         $this->ringkasan();
 
         return self::SUCCESS;

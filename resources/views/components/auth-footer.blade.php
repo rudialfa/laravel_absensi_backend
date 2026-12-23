@@ -1,3 +1,3 @@
   <div class="simple-footer">
-      Copyright &copy; Absen Pintar 2023
+      Copyright &copy; {{ \App\Support\Brand::name() }} {{ date('Y') }}
   </div>
