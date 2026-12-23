@@ -18,6 +18,8 @@ class WebsiteServiceProvider extends ServiceProvider
             Route::prefix('superadmin/website')->name('superadmin.website.')
                 ->middleware(['web', 'auth', 'active', 'context:system,superadmin'])
                 ->group(base_path('routes/web_website_admin.php'));
+            // B3: website publik (beranda, produk, harga, blog, tentang, FAQ, kontak, kebijakan, sitemap)
+            Route::name('web.')->middleware('web')->group(base_path('routes/web_website.php'));
         }
     }
 }
