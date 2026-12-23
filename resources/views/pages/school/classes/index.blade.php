@@ -2,6 +2,7 @@
 @section('title', 'Kelas')
 @section('header-action')
     <a href="{{ route('school.web.classes.years') }}" class="btn btn-outline-primary"><i class="fas fa-calendar-alt"></i> Tahun ajaran &amp; semester</a>
+    <a href="{{ route('school.web.classes.promotion') }}" class="btn btn-outline-primary"><i class="fas fa-level-up-alt"></i> Kenaikan kelas</a>
     @if ($ubah && $tahun)<a href="{{ route('school.web.classes.create', ['tahun' => $tahun->id]) }}" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah kelas</a>@endif
 @endsection
 @section('main')
