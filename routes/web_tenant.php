@@ -22,4 +22,6 @@ Route::prefix('sekolah')->name('school.web.')
         require __DIR__ . '/web_school_academic.php';
         // W7b: kegiatan & asrama
         require __DIR__ . '/web_school_activities.php';
+        // W8a: guru & staf
+        require __DIR__ . '/web_school_staff.php';
     });
