@@ -20,4 +20,6 @@ Route::prefix('sekolah')->name('school.web.')
         require __DIR__ . '/web_school_affairs.php';
         // W7a: jadwal pelajaran, mapel, jurnal mengajar, kenaikan kelas
         require __DIR__ . '/web_school_academic.php';
+        // W7b: kegiatan & asrama
+        require __DIR__ . '/web_school_activities.php';
     });
