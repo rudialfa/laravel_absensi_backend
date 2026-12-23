@@ -27,12 +27,10 @@ class TenantHomeController extends Controller
         ]);
     }
 
-    public function pondok()
+    public function pondok(Request $request)
     {
-        return view('pages.tenant.home', [
-            'judul' => 'Dashboard Pondok',
-            'pesan' => 'Menu web pondok (santri, absensi, izin, mutaba\'ah) sedang disiapkan. Sementara itu, gunakan aplikasi HP.',
-        ]);
+        // W9a: dashboard ustadz (absensi santri hari ini, izin menunggu, mutaba'ah hari ini)
+        return app(\App\Http\Controllers\Web\Pondok\PondokDashboardController::class)->index($request);
     }
 
     public function appOnly(Request $request)

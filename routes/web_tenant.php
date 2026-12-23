@@ -32,3 +32,11 @@ Route::prefix('sekolah/saya')->name('school.web.my.')
     ->group(function () {
         require __DIR__ . '/web_school_my.php';
     });
+
+// W9a: web ustadz pondok (data santri, absensi santri, izin santri, mutaba'ah). Data pondok memakai tabel perusahaan
+// (users role santri, attendances, permissions) + mutabaah_yaumiyahs; simpan lewat controller API ustadz yang sama dengan aplikasi HP.
+Route::prefix('pondok')->name('pondok.web.')
+    ->middleware(['active', 'tenant.web:pesantren,ustadz'])
+    ->group(function () {
+        require __DIR__ . '/web_pondok.php';
+    });
