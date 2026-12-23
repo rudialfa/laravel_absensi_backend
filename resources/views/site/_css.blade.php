@@ -34,9 +34,10 @@ html{scroll-behavior:smooth}
 .ws-head{position:sticky;top:0;z-index:60;background:var(--pd);transition:box-shadow .2s,background .2s}
 .ws-head.padat{box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
 .ws-nav{display:flex;align-items:center;gap:22px;height:68px}
-.ws-merek{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:18px;letter-spacing:-.01em;flex:none}
-.ws-merek.gelap{color:var(--teks)}
-.ws-logo{height:34px;width:auto;max-width:150px;object-fit:contain}
+/* B3b: aturan .ws img {height:auto} & .ws a {color:inherit} lebih kuat, jadi logo & nama merek diberi awalan .ws */
+.ws .ws-merek{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:18px;letter-spacing:-.01em;flex:none}
+.ws .ws-merek.gelap{color:var(--teks)}
+.ws .ws-logo{height:34px;width:auto;max-width:150px;max-height:34px;object-fit:contain;flex:none}
 .ws-menu{display:flex;align-items:center;gap:4px;margin-left:auto}
 .ws-menu > a,.ws-turun > button{color:rgba(255,255,255,.82);font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:9px;background:none;border:0;cursor:pointer;font-family:inherit}
 .ws-menu > a:hover,.ws-turun > button:hover,.ws-menu > a.on,.ws-turun > button.on{color:#fff;background:rgba(255,255,255,.1)}
@@ -294,7 +295,7 @@ a:hover .ws-tautan .ik,.ws-tautan:hover .ik{transform:translateX(3px)}
 .ws-kaki-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:30px}
 @media(max-width:900px){.ws-kaki-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.ws-kaki-grid{grid-template-columns:1fr}}
-.ws-kaki .ws-merek{color:#fff}
+.ws .ws-kaki .ws-merek{color:#fff}
 .ws-kaki-merek p{margin:14px 0 18px;font-size:14.5px;max-width:300px}
 .ws-kaki h4{color:#fff;font-size:15px;margin-bottom:14px}
 .ws-kaki-grid > div > a,.ws-kaki-teks{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14.5px;color:#AAB6CC}
