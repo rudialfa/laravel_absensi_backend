@@ -220,6 +220,20 @@ class Schedule extends Model
         return 'past';
     }
 
+    /** C12a: JSON jadwal (dipakai API santri & ustadz) hanya memuat data ringkas pemilik & pembuat (tanpa email, HP, alamat, dll.) */
+    public function toArray()
+    {
+        $data = parent::toArray();
+        foreach (['user', 'creator'] as $rel) {
+            if (array_key_exists($rel, $data) && $this->relationLoaded($rel)) {
+                $u = $this->getRelation($rel);
+                $data[$rel] = $u ? ['id' => $u->id, 'name' => $u->name, 'position' => $u->position, 'department' => $u->department, 'image_url' => $u->image_url] : null;
+            }
+        }
+
+        return $data;
+    }
+
     private static function userBrief($u): ?array
     {
         if (!$u) return null;

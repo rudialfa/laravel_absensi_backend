@@ -28,6 +28,18 @@ class ScheduleParticipant extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** C12a: JSON peserta jadwal hanya memuat data ringkas peserta (tanpa email, HP, alamat, dll.) */
+    public function toArray()
+    {
+        $data = parent::toArray();
+        if (array_key_exists('user', $data) && $this->relationLoaded('user')) {
+            $u = $this->getRelation('user');
+            $data['user'] = $u ? ['id' => $u->id, 'name' => $u->name, 'position' => $u->position, 'department' => $u->department, 'image_url' => $u->image_url] : null;
+        }
+
+        return $data;
+    }
+
     // ==================== SCOPES ====================
 
     public function scopeAccepted($query)

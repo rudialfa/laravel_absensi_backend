@@ -321,7 +321,8 @@ class HrCompanyAttendanceController extends Controller
                     'position'       => $user->position,
                     'department'     => $user->department,
                     'image_url'      => $user->image_url,
-                    'face_embedding' => $user->face_embedding,
+                    // C12a: aplikasi baru (header X-Face-Match: server) tidak menerima data wajah; dimatikan total lewat FACE_LEGACY_EMBEDDING=false
+                    'face_embedding' => \App\Support\FaceMatch::kirimMentah() ? $user->face_embedding : null,
                     'has_face'       => !empty($user->face_embedding),
                     'attendance'     => $att ? [
                         'status'               => $att->status,
@@ -365,6 +366,11 @@ class HrCompanyAttendanceController extends Controller
     {
         $this->ensureHr();
         $company = $this->companyOrFail();
+
+        // C12a: sesudah masa peralihan hanya lewat /mark-face (wajah dicocokkan server)
+        if (! \App\Support\FaceMatch::bolehTandaiLama($request)) {
+            return \App\Support\FaceMatch::tolakLama();
+        }
 
         $validated = $request->validate([
             'employee_id' => 'required|exists:users,id',

@@ -495,7 +495,8 @@ class PesantrenUstadzAttendanceController extends Controller
                     'position'       => $santri->position,
                     'department'     => $santri->department,
                     'image_url'      => $santri->image_url,
-                    'face_embedding' => $santri->face_embedding,
+                    // C12a: aplikasi baru (header X-Face-Match: server) tidak menerima data wajah; dimatikan total lewat FACE_LEGACY_EMBEDDING=false
+                    'face_embedding' => \App\Support\FaceMatch::kirimMentah() ? $santri->face_embedding : null,
                     'has_face'       => !empty($santri->face_embedding),
                     'attendance'     => $att ? [
                         'status'              => $att->status,
@@ -540,6 +541,11 @@ class PesantrenUstadzAttendanceController extends Controller
     {
         $this->ensureUstadz();
         $company = $this->pesantrenOrFail();
+
+        // C12a: sesudah masa peralihan hanya lewat /mark-face (wajah dicocokkan server)
+        if (! \App\Support\FaceMatch::bolehTandaiLama($request)) {
+            return \App\Support\FaceMatch::tolakLama();
+        }
 
         $validated = $request->validate([
             'santri_id' => 'required|exists:users,id',
