@@ -12,6 +12,7 @@ use App\Models\DailyReport;
 use App\Models\MonthlyReport;
 use App\Models\PerformanceScore;
 use App\Models\User;
+use App\Support\Web\LaporanHarianRentang;
 use App\Support\Web\Spreadsheet;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -55,21 +56,39 @@ class HrReportController extends Controller
 
     // ---------------------------------------------------------------- HARIAN
 
+    /** C2: laporan harian satu tanggal (seperti dulu) atau rentang tanggal (?dari=&sampai=), saring karyawan & status. */
     public function index(Request $request)
     {
-        $tgl = $this->tanggal($request->query('tanggal'));
-        $karyawan = User::where('company_id', $this->cid($request))->where('role', 'employee')->where('is_active', true)
+        $cid = $this->cid($request);
+        $rg = LaporanHarianRentang::rentang($request);
+        $status = LaporanHarianRentang::status($request);
+        $karyawan = User::where('company_id', $cid)->where('role', 'employee')->where('is_active', true)
             ->orderBy('name')->get(['id', 'name', 'position', 'department']);
-        $lap = DailyReport::where('company_id', $this->cid($request))->whereDate('date', $tgl->toDateString())
-            ->whereIn('user_id', $karyawan->pluck('id'))->get()->keyBy('user_id');
-        $rows = $karyawan->map(fn ($u) => ['user' => $u, 'r' => $lap->get($u->id)]);
+        $pilih = (int) $request->query('karyawan', 0);
+        $pilih = $karyawan->contains('id', $pilih) ? $pilih : 0;
+        $dasar = ['rg' => $rg, 'tgl' => $rg['dari'], 'status' => $status, 'pilih' => $pilih, 'orangList' => $karyawan];
 
-        return view('pages.hr.reports.daily', [
-            'tgl' => $tgl, 'rows' => $rows,
-            'ringkas' => [
-                'total' => $karyawan->count(), 'pagi' => $lap->count(), 'sore' => $lap->whereNotNull('achievement')->count(),
-                'tercapai' => $lap->whereNotNull('achievement')->where('is_achieved', true)->count(),
-            ],
+        if ($rg['satu'] && ! $pilih && $status === '') {
+            $tgl = $rg['dari'];
+            $lap = DailyReport::where('company_id', $cid)->whereDate('date', $tgl->toDateString())
+                ->whereIn('user_id', $karyawan->pluck('id'))->get()->keyBy('user_id');
+
+            return view('pages.hr.reports.daily', $dasar + [
+                'mode' => 'hari', 'rows' => $karyawan->map(fn ($u) => ['user' => $u, 'r' => $lap->get($u->id)]),
+                'ringkas' => [
+                    'total' => $karyawan->count(), 'pagi' => $lap->count(), 'sore' => $lap->whereNotNull('achievement')->count(),
+                    'tercapai' => $lap->whereNotNull('achievement')->where('is_achieved', true)->count(),
+                ],
+            ]);
+        }
+
+        $orang = $pilih ? $karyawan->where('id', $pilih)->values() : $karyawan;
+
+        return view('pages.hr.reports.daily', $dasar + [
+            'mode' => 'rentang',
+            'ringkasan' => LaporanHarianRentang::ringkas($cid, $orang, $rg['dari'], $rg['sampai'], $rg['hari']),
+            'laporan' => LaporanHarianRentang::query($cid, $orang->pluck('id'), $rg['dari'], $rg['sampai'], $status)
+                ->with('user:id,name,department')->orderByDesc('date')->orderBy('user_id')->paginate(50)->withQueryString(),
         ]);
     }
 
@@ -85,13 +104,30 @@ class HrReportController extends Controller
         ]);
     }
 
+    /** C2: unduh per rentang (?dari=&sampai=&karyawan=&status=); alamat lama ?bulan=YYYY-MM tetap jalan. */
     public function dailyExport(Request $request)
     {
-        [$tahun, $bulan, $label] = $this->bulan($request->query('bulan'));
-        $rows = DailyReport::with('user:id,name,department')->where('company_id', $this->cid($request))
-            ->whereYear('date', $tahun)->whereMonth('date', $bulan)->orderBy('date')->orderBy('user_id')->get();
+        $cid = $this->cid($request);
+        if ($request->filled('bulan') && ! $request->filled('dari') && ! $request->filled('tanggal')) {
+            [$tahun, $bulan, $label] = $this->bulan($request->query('bulan'));
+            $dari = Carbon::create($tahun, $bulan, 1)->startOfDay();
+            $sampai = $dari->copy()->endOfMonth()->startOfDay();
+        } else {
+            $rg = LaporanHarianRentang::rentang($request);
+            [$dari, $sampai] = [$rg['dari'], $rg['sampai']];
+            $label = $dari->toDateString() . ($rg['satu'] ? '' : '_sd_' . $sampai->toDateString());
+        }
+        $status = LaporanHarianRentang::status($request);
+        $pilih = (int) $request->query('karyawan', 0);
+        $rows = DailyReport::with('user:id,name,department')->where('company_id', $cid)
+            ->whereBetween('date', [$dari->toDateString(), $sampai->toDateString()])
+            ->when($pilih > 0, fn ($q) => $q->where('user_id', $pilih))
+            ->when($status === 'tercapai', fn ($q) => $q->whereNotNull('achievement')->where('is_achieved', true))
+            ->when($status === 'tidak', fn ($q) => $q->whereNotNull('achievement')->where('is_achieved', false))
+            ->when($status === 'sore', fn ($q) => $q->whereNull('achievement'))
+            ->orderBy('date')->orderBy('user_id')->get();
 
-        return Spreadsheet::unduh('laporan-harian-' . $label, 'Harian ' . $label,
+        return Spreadsheet::unduh('laporan-harian-' . $label, 'Harian ' . substr($label, 0, 20),
             ['Tanggal', 'Nama', 'Departemen', 'Target', 'Capaian', 'Status', 'Alasan tidak tercapai'],
             $rows->map(fn ($r) => [$r->date?->format('Y-m-d'), $r->user?->name, $r->user?->department, $r->target, $r->achievement,
                 $r->achievement === null ? 'Belum diisi sore' : ($r->is_achieved ? 'Tercapai' : 'Tidak tercapai'), $r->reason_not_achieved]));

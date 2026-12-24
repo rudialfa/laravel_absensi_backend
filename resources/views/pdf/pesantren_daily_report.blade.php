@@ -261,8 +261,9 @@
             <div class="stat-value {{ $rateClass }}">{{ number_format($avgRate, 1) }}%</div>
         </div>
         <div class="stat-box">
-            <div class="stat-label">Bulan / Tahun</div>
-            <div class="stat-value" style="font-size:12px;">{{ $month }} / {{ $year }}</div>
+            {{-- C2: rentang tanggal --}}
+            <div class="stat-label">{{ empty($rentang) ? 'Bulan / Tahun' : 'Rentang' }}</div>
+            <div class="stat-value" style="font-size:{{ empty($rentang) ? '12' : '9' }}px;">{{ $rentang ?? ($month . ' / ' . $year) }}</div>
         </div>
     </div>
 

@@ -11,6 +11,7 @@ use App\Models\DailyReport;
 use App\Models\MonthlyReport;
 use App\Models\PerformanceScore;
 use App\Models\User;
+use App\Support\Web\LaporanHarianRentang;
 use Illuminate\Http\Request;
 
 /**
@@ -34,17 +35,36 @@ class PondokReportController extends Controller
             ->orderBy('name')->get(['id', 'name', 'department', 'position']);
     }
 
+    /** C2: laporan harian santri satu tanggal (seperti dulu) atau rentang tanggal (?dari=&sampai=), saring santri & status. */
     public function index(Request $request)
     {
-        $tgl = PondokAttendanceController::tanggalDari($request);
+        $cid = $this->cid($request);
+        $rg = LaporanHarianRentang::rentang($request);
+        $status = LaporanHarianRentang::status($request);
         $orang = $this->santri($request);
-        $lap = DailyReport::where('company_id', $this->cid($request))->whereDate('date', $tgl->toDateString())
-            ->whereIn('user_id', $orang->pluck('id'))->get()->keyBy('user_id');
+        $pilih = (int) $request->query('santri', 0);
+        $pilih = $orang->contains('id', $pilih) ? $pilih : 0;
+        $dasar = ['rg' => $rg, 'tgl' => $rg['dari'], 'status' => $status, 'pilih' => $pilih, 'orangList' => $orang];
 
-        return view('pages.pondok.reports.daily', [
-            'tgl' => $tgl, 'rows' => $orang->map(fn ($u) => ['user' => $u, 'r' => $lap->get($u->id)]),
-            'ringkas' => ['total' => $orang->count(), 'pagi' => $lap->count(), 'sore' => $lap->whereNotNull('achievement')->count(),
-                'tercapai' => $lap->whereNotNull('achievement')->where('is_achieved', true)->count()],
+        if ($rg['satu'] && ! $pilih && $status === '') {
+            $tgl = $rg['dari'];
+            $lap = DailyReport::where('company_id', $cid)->whereDate('date', $tgl->toDateString())
+                ->whereIn('user_id', $orang->pluck('id'))->get()->keyBy('user_id');
+
+            return view('pages.pondok.reports.daily', $dasar + [
+                'mode' => 'hari', 'rows' => $orang->map(fn ($u) => ['user' => $u, 'r' => $lap->get($u->id)]),
+                'ringkas' => ['total' => $orang->count(), 'pagi' => $lap->count(), 'sore' => $lap->whereNotNull('achievement')->count(),
+                    'tercapai' => $lap->whereNotNull('achievement')->where('is_achieved', true)->count()],
+            ]);
+        }
+
+        $dipilih = $pilih ? $orang->where('id', $pilih)->values() : $orang;
+
+        return view('pages.pondok.reports.daily', $dasar + [
+            'mode' => 'rentang',
+            'ringkasan' => LaporanHarianRentang::ringkas($cid, $dipilih, $rg['dari'], $rg['sampai'], $rg['hari']),
+            'laporan' => LaporanHarianRentang::query($cid, $dipilih->pluck('id'), $rg['dari'], $rg['sampai'], $status)
+                ->with('user:id,name,department')->orderByDesc('date')->orderBy('user_id')->paginate(50)->withQueryString(),
         ]);
     }
 
@@ -122,6 +142,18 @@ class PondokReportController extends Controller
     /** PDF laporan harian / bulanan / nilai memakai pembuat PDF yang sama dengan aplikasi HP ustadz. */
     public function pdf(Request $request, string $jenis)
     {
+        // C2: PDF harian per rentang tanggal (?dari=&sampai=&santri=), memakai pembuat PDF API ustadz yang sama
+        if ($jenis === 'harian' && ($request->filled('dari') || $request->filled('tanggal'))) {
+            $rg = LaporanHarianRentang::rentang($request);
+            $q = ['start_date' => $rg['dari']->toDateString(), 'end_date' => $rg['sampai']->toDateString()];
+            $pilih = (int) $request->query('santri', 0);
+            if ($pilih && $this->santri($request)->contains('id', $pilih)) {
+                $q['user_id'] = $pilih;
+            }
+            $request->query->replace($q);
+
+            return PondokAttendanceController::pdfAman(fn () => app()->call([app(PesantrenDailyReportController::class), 'export']));
+        }
         [$tahun, $bulan] = PondokAttendanceController::bulanDari($request);
         $request->query->replace(['month' => $bulan, 'year' => $tahun]);
         $kelas = match ($jenis) {

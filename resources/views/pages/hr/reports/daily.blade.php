@@ -1,20 +1,17 @@
 @extends('layouts.tenant')
 @section('title', 'Laporan Kerja Harian')
-@section('header-action')<a href="{{ route('hr.reports.daily.export', ['bulan' => $tgl->format('Y-m')]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel {{ $tgl->translatedFormat('F Y') }}</a>@endsection
+{{-- C2: rentang tanggal (dari - sampai), saring karyawan & status; unduhan mengikuti filter --}}
+@section('header-action')<a href="{{ route('hr.reports.daily.export', array_filter(['dari' => $rg['dari']->toDateString(), 'sampai' => $rg['sampai']->toDateString(), 'karyawan' => $pilih ?: null, 'status' => $status ?: null])) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh {{ \App\Support\Web\LaporanHarianRentang::label($rg['dari'], $rg['sampai']) }}</a>@endsection
 @section('main')
     @include('pages.hr.reports._tabs')
+    @include('pages.partials.laporan-harian-rentang', ['routeIndex' => 'hr.reports.index', 'routeShow' => 'hr.reports.daily.show', 'orangParam' => 'karyawan', 'orangLabel' => 'Karyawan'])
+    @if ($mode === 'hari')
     <div class="card">
-        <div class="card-body d-flex flex-wrap align-items-center justify-content-between">
-            <form class="form-inline mb-2" method="GET">
-                <input type="date" name="tanggal" class="form-control mr-2" value="{{ $tgl->toDateString() }}" max="{{ now()->toDateString() }}">
-                <button class="btn btn-primary">Tampilkan</button>
-            </form>
-            <div class="mb-2">
-                <span class="badge badge-light">{{ $ringkas['total'] }} karyawan</span>
-                <span class="badge badge-primary">Isi target pagi {{ $ringkas['pagi'] }}</span>
-                <span class="badge badge-info">Isi capaian sore {{ $ringkas['sore'] }}</span>
-                <span class="badge badge-success">Tercapai {{ $ringkas['tercapai'] }}</span>
-            </div>
+        <div class="card-body py-2">
+            <span class="badge badge-light">{{ $ringkas['total'] }} karyawan</span>
+            <span class="badge badge-primary">Isi target pagi {{ $ringkas['pagi'] }}</span>
+            <span class="badge badge-info">Isi capaian sore {{ $ringkas['sore'] }}</span>
+            <span class="badge badge-success">Tercapai {{ $ringkas['tercapai'] }}</span>
         </div>
     </div>
     <div class="card">
@@ -45,4 +42,5 @@
             </div>
         </div>
     </div>
+    @endif
 @endsection

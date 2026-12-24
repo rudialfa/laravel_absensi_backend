@@ -59,7 +59,9 @@ class PesantrenDailyReportController extends Controller
             $query->whereMonth('date', $request->month)->whereYear('date', $request->year);
         }
         if ($request->filled('is_achieved')) {
-            $query->where('is_achieved', filter_var($request->is_achieved, FILTER_VALIDATE_BOOLEAN));
+            // C2: hanya yang sudah diisi sore (sama seperti HR)
+            $query->where('is_achieved', filter_var($request->is_achieved, FILTER_VALIDATE_BOOLEAN))
+                ->whereNotNull('achievement');
         }
         if ($request->filled('department')) {
             $query->whereHas('user', fn($q) => $q->where('department', $request->department));
@@ -172,12 +174,17 @@ class PesantrenDailyReportController extends Controller
     // List semua santri + status laporan hari ini
     // Sejajar: HrCompanyDailyReportController::employees()
     // ============================================================
-    public function santriReports(): JsonResponse
+    public function santriReports(Request $request): JsonResponse
     {
         $this->ensureUstadz();
 
         $companyId = Auth::user()->company_id;
-        $today     = now()->toDateString();
+        // C2: ?date=YYYY-MM-DD (bawaan hari ini; tanggal yang akan datang = hari ini)
+        $today = now()->toDateString();
+        $minta = $request->query('date');
+        if (is_string($minta) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $minta) && strtotime($minta) !== false && $minta < $today) {
+            $today = $minta;
+        }
 
         $santriList = User::where('company_id', $companyId)
             ->where('role', 'santri')
@@ -229,24 +236,41 @@ class PesantrenDailyReportController extends Controller
     {
         $this->ensureUstadz();
 
+        // C2: start_date & end_date (rentang, maks 366 hari) ATAU month & year (seperti dulu)
         $validator = Validator::make($request->all(), [
-            'month' => 'required|integer|between:1,12',
-            'year'  => 'required|integer|min:2020|max:2099',
+            'start_date' => 'nullable|date_format:Y-m-d|required_with:end_date',
+            'end_date'   => 'nullable|date_format:Y-m-d|required_with:start_date|after_or_equal:start_date',
+            'month'      => 'required_without:start_date|nullable|integer|between:1,12',
+            'year'       => 'required_without:start_date|nullable|integer|min:2020|max:2099',
+            'user_id'    => 'nullable|integer',
         ]);
         if ($validator->fails()) {
             return response()->json([
-                'status' => false,
-                'errors' => $validator->errors(),
+                'status'  => false,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors(),
             ], 422);
         }
 
         $companyId = Auth::user()->company_id;
-        $month     = (int) $request->month;
-        $year      = (int) $request->year;
+        $rentang   = $request->filled('start_date');
+        if ($rentang) {
+            $start = \Carbon\Carbon::createFromFormat('!Y-m-d', $request->start_date);
+            $end   = \Carbon\Carbon::createFromFormat('!Y-m-d', $request->end_date);
+            if ($start->diffInDays($end) > 366) {
+                return response()->json(['status' => false, 'message' => 'Rentang tanggal paling lama 1 tahun.'], 422);
+            }
+            $month = (int) $start->month;
+            $year  = (int) $start->year;
+        } else {
+            $month = (int) $request->month;
+            $year  = (int) $request->year;
+            $start = \Carbon\Carbon::create($year, $month, 1)->startOfDay();
+            $end   = $start->copy()->endOfMonth()->startOfDay();
+        }
 
         $query = DailyReport::where('company_id', $companyId)
-            ->whereMonth('date', $month)
-            ->whereYear('date',  $year)
+            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->whereHas('user', fn($q) => $q->where('role', 'santri'))
             ->with('user:id,name,position,department')
             ->orderBy('date')
@@ -260,11 +284,11 @@ class PesantrenDailyReportController extends Controller
 
         $summaryPerSantri = $reports->groupBy('user_id')->map(function ($items) {
             $total       = $items->count();
-            $achieved    = $items->where('is_achieved', true)->count();
+            $achieved    = $items->where('is_achieved', true)->whereNotNull('achievement')->count();
             $notAchieved = $items->where('is_achieved', false)->whereNotNull('achievement')->count();
             $pending     = $items->whereNull('achievement')->count();
-            $rate        = $total > 0
-                ? round(($achieved / max($total - $pending, 1)) * 100, 1)
+            $rate        = ($achieved + $notAchieved) > 0
+                ? round(($achieved / ($achieved + $notAchieved)) * 100, 1)
                 : 0;
 
             return [
@@ -278,14 +302,21 @@ class PesantrenDailyReportController extends Controller
             ];
         })->values();
 
-        $periodLabel = $this->bulanLabel($month) . ' ' . $year;
-        $fileName    = 'laporan-harian-santri-' . $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '.pdf';
+        if ($rentang) {
+            $periodLabel = $start->translatedFormat('d M Y') . ' - ' . $end->translatedFormat('d M Y');
+            $fileName    = 'laporan-harian-santri-' . $start->toDateString() . '_sd_' . $end->toDateString()
+                . ($request->filled('user_id') ? '-santri' . (int) $request->user_id : '') . '.pdf';
+        } else {
+            $periodLabel = $this->bulanLabel($month) . ' ' . $year;
+            $fileName    = 'laporan-harian-santri-' . $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '.pdf';
+        }
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.pesantren_daily_report', [
             'company'          => Auth::user()->company,
             'periodLabel'      => $periodLabel,
             'month'            => $month,
             'year'             => $year,
+            'rentang'          => $rentang ? $start->format('d/m/Y') . ' - ' . $end->format('d/m/Y') : null,
             'summaryPerSantri' => $summaryPerSantri,
             'totalReports'     => $reports->count(),
             'generatedAt'      => now()->format('d/m/Y H:i'),

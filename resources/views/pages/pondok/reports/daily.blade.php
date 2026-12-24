@@ -1,14 +1,15 @@
 @extends('layouts.tenant')
 @section('title', 'Laporan & Nilai Santri')
+{{-- C2: rentang tanggal (dari - sampai), saring santri & status; PDF mengikuti rentang --}}
 @section('header-action')
-    <a href="{{ route('pondok.web.reports.pdf', ['jenis' => 'harian', 'bulan' => $tgl->format('Y-m')]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF bulan ini</a>
+    <a href="{{ route('pondok.web.reports.pdf', array_filter(['jenis' => 'harian', 'dari' => $rg['dari']->toDateString(), 'sampai' => $rg['sampai']->toDateString(), 'santri' => $pilih ?: null])) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF {{ \App\Support\Web\LaporanHarianRentang::label($rg['dari'], $rg['sampai']) }}</a>
 @endsection
 @section('main')
     @include('pages.pondok.reports._tabs', ['aktif' => 'harian'])
+    @include('pages.partials.laporan-harian-rentang', ['routeIndex' => 'pondok.web.reports.index', 'routeShow' => 'pondok.web.reports.daily.show', 'orangParam' => 'santri', 'orangLabel' => 'Santri'])
+    @if ($mode === 'hari')
     <div class="card">
-        <div class="card-body pb-2">
-            <form class="form-inline mb-2" method="GET"><label class="mr-2">Tanggal</label>
-                <input type="date" name="tanggal" class="form-control mr-2" value="{{ $tgl->toDateString() }}" max="{{ now()->toDateString() }}"><button class="btn btn-primary">Tampilkan</button></form>
+        <div class="card-body py-2">
             <small class="text-muted">{{ $tgl->translatedFormat('l, d F Y') }} &middot; {{ $ringkas['pagi'] }} dari {{ $ringkas['total'] }} santri mengisi target pagi &middot;
                 {{ $ringkas['sore'] }} mengisi capaian sore &middot; {{ $ringkas['tercapai'] }} tercapai. Laporan diisi santri di aplikasi HP.</small>
         </div>
@@ -37,4 +38,5 @@
             </div>
         </div>
     </div>
+    @endif
 @endsection
