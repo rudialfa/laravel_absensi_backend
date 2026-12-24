@@ -175,6 +175,7 @@ return [
         App\Providers\AkunWebC6ServiceProvider::class, // C6
         App\Providers\KaryawanWebC7ServiceProvider::class, // C7
         App\Providers\KaryawanWebC8ServiceProvider::class, // C8
+        App\Providers\KaryawanWebC9ServiceProvider::class, // C9
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,

@@ -30,6 +30,19 @@ class KaryawanMenu
                 ['route' => 'karyawan.bulanan', 'active' => 'karyawan.bulanan*', 'icon' => 'fa-file-alt', 'label' => 'Laporan Bulanan'],
             ];
         }
+        if (Route::has('karyawan.catatan')) { // C9
+            $menu['Laporan Kerja'][] = ['route' => 'karyawan.kpi', 'active' => 'karyawan.kpi*', 'icon' => 'fa-trophy', 'label' => 'KPI'];
+            $menu['Laporan Kerja'][] = ['route' => 'karyawan.catatan', 'active' => 'karyawan.catatan*', 'icon' => 'fa-sticky-note', 'label' => 'Catatan HR',
+                'badge' => \App\Models\Note::where('company_id', $u->company_id)->where('user_id', $u->id)->where('is_read', false)->count()];
+            $menu['Jadwal'] = [['route' => 'karyawan.jadwal', 'active' => 'karyawan.jadwal*', 'icon' => 'fa-calendar-check', 'label' => 'Jadwal & Undangan',
+                'badge' => \App\Models\ScheduleParticipant::where('user_id', $u->id)->where('status', 'invited')
+                    ->whereHas('schedule', fn ($q) => $q->where('company_id', $u->company_id)->where('status', 'upcoming')->where('start_datetime', '>=', now()))->count()]];
+            $menu['Gaji'] = [
+                ['route' => 'karyawan.slip', 'active' => 'karyawan.slip*', 'icon' => 'fa-money-check-alt', 'label' => 'Slip Gaji'],
+                ['route' => 'karyawan.pinjaman', 'active' => 'karyawan.pinjaman*', 'icon' => 'fa-hand-holding-usd', 'label' => 'Pinjaman'],
+            ];
+            $menu['Kartu'] = [['route' => 'karyawan.kartu', 'active' => 'karyawan.kartu', 'icon' => 'fa-id-card', 'label' => 'Kartu Nama & QR']];
+        }
 
         return $menu;
     }

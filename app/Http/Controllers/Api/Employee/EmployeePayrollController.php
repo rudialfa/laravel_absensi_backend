@@ -45,7 +45,8 @@ class EmployeePayrollController extends Controller
 
         // kalau kolom company_id sudah ada, aktifkan filter company
         if (Schema::hasColumn('payrools', 'company_id')) {
-            $q->where('company_id', $this->companyId());
+            // C9 index: payroll dari web HR / generate tersimpan tanpa company_id; tetap milik karyawan ini (user_id)
+            $q->where(fn ($w) => $w->where('company_id', $this->companyId())->orWhereNull('company_id'));
         }
 
         if ($request->filled('status')) {
@@ -80,7 +81,7 @@ class EmployeePayrollController extends Controller
             ->where('user_id', auth()->id());
 
         if (Schema::hasColumn('payrools', 'company_id')) {
-            $q->where('company_id', $this->companyId());
+            $q->where(fn ($w) => $w->where('company_id', $this->companyId())->orWhereNull('company_id')); // C9 show: payroll tanpa company_id
         }
 
         $payroll = $q->findOrFail($id);
