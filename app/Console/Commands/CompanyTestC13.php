@@ -178,6 +178,14 @@ class CompanyTestC13 extends Command
             && str_contains($html, '- Rp 10.000') && str_contains($html, 'UJI C13 PT Pembeli'),
             '2.2 Faktur memuat kop dari superadmin (nama, alamat, WA, NPWP, catatan), tanda LUNAS, rincian & total');
 
+        $palsu = 'image/faktur/logo-uji-c13-palsu.png';
+        @file_put_contents(public_path($palsu), 'bukan gambar');
+        $this->sementara[] = public_path($palsu);
+        SystemSetting::set('faktur_logo', $palsu);
+        $this->cek(Faktur::kop()['logo'] === null || ! str_contains((string) Faktur::kop()['logo'], base64_encode('bukan gambar')),
+            '2.3 Berkas logo yang bukan gambar asli tidak dicetak (tidak muncul teks "Logo")');
+        SystemSetting::set('faktur_logo', null);
+
         // ---------- 3. Web lembaga ----------
         $this->newLine();
         $this->line('<comment>-- 3. Web lembaga (penanggung jawab billing) --</comment>');
@@ -247,7 +255,7 @@ class CompanyTestC13 extends Command
             $this->sementara[] = $tmp;
             [$s] = $this->webFile($sa, 'PUT', '/superadmin/kop-faktur', $isiKop, ['logo' => new UploadedFile($tmp, 'logo.png', 'image/png', null, true)]);
             $logo = (string) SystemSetting::get('faktur_logo');
-            $this->cek($s === 302 && str_starts_with($logo, Faktur::FOLDER . '/logo-') && is_file(public_path($logo)) && Faktur::logoFile() === public_path($logo),
+            $this->cek($s === 302 && str_starts_with($logo, Faktur::FOLDER . '/logo-') && is_file(public_path($logo)) && Faktur::logoFile() === public_path($logo) && str_starts_with((string) Faktur::kop()['logo'], 'data:image/png;base64,'),
                 '5.9 Logo faktur tersimpan di public/image/faktur dan dipakai kop', $logo);
             [$s, $isi] = $this->web($sa, 'GET', "/superadmin/invoices/{$lunas->id}/faktur");
             $this->cek($s === 200 && str_starts_with($isi, '%PDF'), '5.10 PDF dengan logo tetap terbentuk', (string) $s);

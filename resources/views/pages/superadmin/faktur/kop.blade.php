@@ -53,7 +53,7 @@
                                         <div class="flex-fill">
                                             <input type="file" name="logo" accept="image/png,image/jpeg" class="form-control-file @error('logo') is-invalid @enderror">
                                             @error('logo')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                                            <small class="text-muted d-block">PNG / JPG maks 2 MB. {{ $logoKhusus ? 'Sekarang memakai logo khusus faktur.' : 'Kosong = logo dari Identitas Aplikasi (bila PNG / JPG).' }}</small>
+                                            <small class="text-muted d-block">PNG / JPG maks 1 MB. {{ $logoKhusus ? 'Sekarang memakai logo khusus faktur.' : 'Kosong = logo dari Identitas Aplikasi (bila PNG / JPG).' }}</small>
                                             @if ($logoKhusus)
                                                 <div class="custom-control custom-checkbox mt-1">
                                                     <input type="checkbox" class="custom-control-input" id="hapus_logo" name="hapus_logo" value="1">

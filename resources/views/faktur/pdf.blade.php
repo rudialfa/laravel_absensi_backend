@@ -23,6 +23,8 @@
     table.rinci th { background: #eef2fb; font-size: 9.5px; text-transform: uppercase; color: #333; padding: 7px 6px; text-align: left; border-bottom: 1px solid #c9d3ea; }
     table.rinci td { padding: 7px 6px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
     .r { text-align: right; }
+    table.rinci th.r { text-align: right; }
+    table.rinci th.c { text-align: center; }
     .c { text-align: center; }
     .ket { font-size: 9.5px; color: #6c757d; }
     .ringkas { width: 46%; margin-left: 54%; border-collapse: collapse; margin-top: 8px; }
@@ -38,7 +40,7 @@
 <table class="kop">
     <tr>
         @if ($kop['logo'])
-            <td style="width: 180px"><img class="logo" src="{{ $kop['logo'] }}" alt="Logo"></td>
+            <td style="width: 180px"><img class="logo" src="{{ $kop['logo'] }}" alt=""></td>
         @endif
         <td>
             <div class="nama">{{ $kop['nama'] }}</div>

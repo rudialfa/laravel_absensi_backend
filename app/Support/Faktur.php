@@ -58,20 +58,39 @@ class Faktur
             'npwp'    => $isi('faktur_npwp'),
             'catatan' => $isi('faktur_catatan'),
             'situs'   => parse_url((string) config('app.url'), PHP_URL_HOST) ?: null,
-            'logo'    => self::logoFile(),
+            'logo'    => self::logoData(),
         ];
     }
 
-    /** Logo kop: unggahan khusus faktur, kalau tidak ada logo Identitas Aplikasi (PNG / JPG saja; SVG / WebP tidak dipakai di PDF). */
-    public static function logoFile(): ?string
+    /**
+     * C13b: logo kop yang benar-benar bisa dicetak - unggahan khusus faktur, kalau tidak ada logo Identitas Aplikasi.
+     * Isi berkas dicek (PNG / JPG / GIF asli, maks 1 MB) dengan aturan yang sama dengan kop lembaga (Pdf\Kop::logo).
+     */
+    public static function logoPilihan(): ?string
     {
         foreach ([SystemSetting::get('faktur_logo'), Brand::uploaded('brand_logo') ? (Brand::mentah()['brand_logo'] ?? null) : null] as $rel) {
-            if ($rel && preg_match('/\.(png|jpe?g)$/i', $rel) && is_file(public_path($rel))) {
-                return public_path($rel);
+            if ($rel && \App\Support\Pdf\Kop::logo((string) $rel)) {
+                return ltrim((string) $rel, '/');
             }
         }
 
         return null;
+    }
+
+    /** Path berkas logo terpilih (untuk pratinjau). */
+    public static function logoFile(): ?string
+    {
+        $rel = self::logoPilihan();
+
+        return $rel ? public_path($rel) : null;
+    }
+
+    /** C13b: logo untuk PDF sebagai data URI, supaya dompdf tidak perlu membuka berkas (sama dengan kop lembaga C3). */
+    public static function logoData(): ?string
+    {
+        $rel = self::logoPilihan();
+
+        return $rel ? \App\Support\Pdf\Kop::logo($rel) : null;
     }
 
     public static function logoUrl(): ?string

@@ -52,7 +52,7 @@ class FakturController extends Controller
 
     public function kopSimpan(Request $request)
     {
-        $aturan = ['logo' => 'nullable|file|mimes:png,jpg,jpeg|max:2048', 'hapus_logo' => 'nullable|boolean'];
+        $aturan = ['logo' => 'nullable|file|mimes:png,jpg,jpeg|max:1024', 'hapus_logo' => 'nullable|boolean'];
         $label = ['logo' => 'logo faktur'];
         foreach (Faktur::KOLOM as $k => [$nama, $maks]) {
             $aturan[$k] = ['nullable', 'string', 'max:' . $maks] + ($k === 'faktur_email' ? [3 => 'email'] : []);
