@@ -322,9 +322,9 @@ class ChatController extends Controller
                 'replyTo.sender:id,name',
             ]);
 
-            // Broadcast ke lawan bicara via Reverb
-            // ShouldBroadcastNow = langsung tanpa queue delay
-            broadcast(new NewChatMessage($message));
+            // Siarkan ke lawan bicara via Reverb (langsung, tanpa antrean).
+            // C1: siaran gagal (reverb mati) tidak lagi membatalkan pesan yang sudah tersimpan
+            $this->siarkan(new NewChatMessage($message));
 
             // 🔔 Push notification ke lawan chat (tidak disimpan di kotak masuk,
             // karena pesan sudah ada di menu chat)
@@ -332,24 +332,29 @@ class ChatController extends Controller
                 ? (int) $conv->user_two_id
                 : (int) $conv->user_one_id;
 
-            $this->notif->sendLater(
-                $otherId,
-                'chat.message',
-                $me->name,
-                $this->preview($message),
-                [
-                    'category' => 'chat',
-                    'action'   => 'chat_room',
-                    'store'    => false,
-                    'data'     => [
-                        'conversation_id' => $conv->id,
-                        'message_id'      => $message->id,
-                        'sender_id'       => $me->id,
-                        'sender_name'     => $me->name,
-                        'sender_image'    => $me->image_url ? asset($me->image_url) : '',
-                    ],
-                ]
-            );
+            // C1: notifikasi gagal (FCM bermasalah) tidak menggagalkan pesan yang sudah tersimpan
+            try {
+                $this->notif->sendLater(
+                    $otherId,
+                    'chat.message',
+                    $me->name,
+                    $this->preview($message),
+                    [
+                        'category' => 'chat',
+                        'action'   => 'chat_room',
+                        'store'    => false,
+                        'data'     => [
+                            'conversation_id' => $conv->id,
+                            'message_id'      => $message->id,
+                            'sender_id'       => $me->id,
+                            'sender_name'     => $me->name,
+                            'sender_image'    => $me->image_url ? asset($me->image_url) : '',
+                        ],
+                    ]
+                );
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Chat: notifikasi HP gagal (pesan tetap tersimpan): ' . $e->getMessage());
+            }
 
             return response()->json([
                 'success' => true,
@@ -357,10 +362,13 @@ class ChatController extends Controller
                 'data'    => $this->formatMessage($message, $me->id),
             ], 201);
         } catch (\Throwable $e) {
-            DB::rollBack();
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            report($e); // C1: detail error hanya di log server, tidak dikirim ke aplikasi
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengirim pesan: ' . $e->getMessage(),
+                'message' => 'Gagal mengirim pesan. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -459,7 +467,7 @@ class ChatController extends Controller
             $msg->update(['deleted_for_everyone_at' => now()]);
 
             // Broadcast ke lawan bicara agar bubble langsung berubah jadi 🚫
-            broadcast(new ChatMessageDeletedEvent(
+            $this->siarkan(new ChatMessageDeletedEvent( // C1: siaran hapus aman
                 conversationId: $msg->conversation_id,
                 messageId: $msg->id,
             ));
@@ -530,6 +538,20 @@ class ChatController extends Controller
     // ============================================================
 
     /**
+     * C1: kirim siaran real-time (reverb) tanpa menggagalkan permintaan.
+     * Kalau reverb mati / error, pesan tetap tersimpan; aplikasi akan melihatnya saat memuat ulang chat.
+     */
+    private function siarkan(object $event): void
+    {
+        try {
+            $tunda = broadcast($event);
+            unset($tunda); // siaran terjadi di sini (ShouldBroadcastNow)
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Chat: siaran real-time gagal (pesan tetap tersimpan): ' . $e->getMessage(), ['event' => get_class($event)]);
+        }
+    }
+
+    /**
      * Cari conversation yang dimiliki oleh user tertentu
      */
     private function findConversation(int $conversationId, int $userId): ?ChatConversation
@@ -568,7 +590,7 @@ class ChatController extends Controller
 
         // Broadcast read receipt ke pengirim asli
         // Pengirim akan terima event → centang berubah jadi ✓✓ biru
-        broadcast(new ChatMessageReadEvent(
+        $this->siarkan(new ChatMessageReadEvent( // C1: siaran dibaca aman
             conversationId: $conv->id,
             readByUserId: $userId,
             messageIds: $unreadMessages->pluck('id')->toArray(),
