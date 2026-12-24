@@ -56,6 +56,7 @@ class TenantMenu
                 ['route' => 'hr.attendance.daily', 'active' => 'hr.attendance.daily', 'icon' => 'fa-calendar-day', 'label' => 'Absensi Harian'],
                 ['route' => 'hr.attendance.recap', 'active' => 'hr.attendance.recap', 'icon' => 'fa-table', 'label' => 'Rekap Bulanan'],
                 ['route' => 'company.scan.index', 'active' => 'company.scan.*', 'icon' => 'fa-qrcode', 'label' => 'Absen Scan Kartu'],
+                ['route' => 'hr.attendance.mark', 'active' => 'hr.attendance.mark*', 'icon' => 'fa-hand-pointer', 'label' => 'Tandai Absen Manual'], // C5
             ],
             'Persetujuan' => [
                 ['route' => 'hr.permissions.index', 'active' => 'hr.permissions.*', 'icon' => 'fa-user-check', 'label' => 'Izin',
@@ -75,6 +76,13 @@ class TenantMenu
                 ['route' => 'hr.payrolls.index', 'active' => 'hr.payrolls.*', 'icon' => 'fa-money-check-alt', 'label' => 'Payroll'],
                 ['route' => 'hr.loans.index', 'active' => 'hr.loans.*', 'icon' => 'fa-hand-holding-usd', 'label' => 'Pinjaman'],
                 ['route' => 'hr.reports.index', 'active' => 'hr.reports.*', 'icon' => 'fa-chart-bar', 'label' => 'Laporan Kerja & KPI'],
+                ['route' => 'hr.analytics.index', 'active' => 'hr.analytics.*', 'icon' => 'fa-chart-line', 'label' => 'Analitik'], // C5
+                ['route' => 'hr.downloads.index', 'active' => 'hr.downloads.*', 'icon' => 'fa-file-pdf', 'label' => 'Unduhan PDF'], // C5
+            ],
+            'Pengaturan' => [ // C5
+                ['route' => 'hr.settings.company', 'active' => 'hr.settings.company*', 'icon' => 'fa-building', 'label' => 'Profil Perusahaan'],
+                ['route' => 'hr.settings.attendance', 'active' => 'hr.settings.attendance*', 'icon' => 'fa-map-marker-alt', 'label' => 'Lokasi & Jam Absen'],
+                ['route' => 'hr.settings.notifications', 'active' => 'hr.settings.notifications*', 'icon' => 'fa-bell', 'label' => 'Hari Kerja & Notifikasi'],
             ],
             'Lainnya' => [
                 ['route' => 'namecard.index', 'active' => 'namecard.*', 'icon' => 'fa-id-card', 'label' => 'Kartu Nama'],
