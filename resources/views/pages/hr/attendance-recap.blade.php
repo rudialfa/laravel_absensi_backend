@@ -5,7 +5,7 @@
     $jam = fn (int $m) => $m >= 60 ? intdiv($m, 60) . ' j ' . ($m % 60) . ' m' : $m . ' m';
 @endphp
 @section('header-action')
-    <a href="{{ route('hr.attendance.recap.export', ['bulan' => $bulan]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('hr.attendance.recap.export', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF tabel</a>
     <a href="{{ route('hr.attendance.recap.pdf', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
 @endsection
 @section('main')

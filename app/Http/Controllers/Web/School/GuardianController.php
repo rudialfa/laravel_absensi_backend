@@ -66,7 +66,7 @@ class GuardianController extends Controller
     {
         $rows = $this->cari($request)->get();
 
-        return Spreadsheet::unduh('wali_murid_' . now()->format('Ymd'), 'Wali murid',
+        return \App\Support\Pdf\PdfTabel::unduh('wali_murid_' . now()->format('Ymd'), 'Wali murid',
             ['Nama wali', 'No. HP', 'Email', 'Pekerjaan', 'Anak (kelas)', 'Aplikasi wali', 'Kode berlaku sampai'],
             $rows->map(fn (Guardian $g) => [
                 $g->name, $g->phone, (string) $g->email, (string) $g->occupation, $this->anak($g),

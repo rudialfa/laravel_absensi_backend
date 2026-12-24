@@ -65,7 +65,7 @@ class PondokSantriController extends Controller
 
     public function export(Request $request)
     {
-        return Spreadsheet::unduh('santri-' . now()->format('Y-m-d'), 'Santri', ['Nama', 'Email', 'No. HP', 'Kelas / angkatan', 'Kamar', 'Status'],
+        return \App\Support\Pdf\PdfTabel::unduh('santri-' . now()->format('Y-m-d'), 'Santri', ['Nama', 'Email', 'No. HP', 'Kelas / angkatan', 'Kamar', 'Status'],
             $this->cari($request)->get()->map(fn ($u) => [$u->name, $u->email, $u->phone, $u->department, $u->position, $u->is_active ? 'Aktif' : 'Nonaktif']));
     }
 

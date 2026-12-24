@@ -177,6 +177,7 @@
 </head>
 
 <body>
+    @include('pdf._kop')  {{-- C3: kop lembaga --}}
 
     {{-- Header --}}
     <div class="header">

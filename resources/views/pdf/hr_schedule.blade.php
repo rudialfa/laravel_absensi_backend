@@ -186,6 +186,7 @@
 </head>
 
 <body>
+    @include('pdf._kop')  {{-- C3: kop lembaga --}}
 
     <div class="header">
         <h1>Rekap Jadwal Karyawan</h1>

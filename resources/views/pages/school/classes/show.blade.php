@@ -2,7 +2,7 @@
 @section('title', 'Kelas ' . $k->name)
 @section('header-action')
     <a href="{{ route('school.web.classes.index', ['tahun' => $k->academic_year_id]) }}" class="btn btn-outline-secondary">&laquo; Daftar kelas</a>
-    <a href="{{ route('school.web.classes.export', $k->id) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('school.web.classes.export', $k->id) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
     @if ($ubah)
         <a href="{{ route('school.web.classes.edit', $k->id) }}" class="btn btn-outline-primary"><i class="fas fa-edit"></i> Ubah kelas</a>
         <a href="{{ route('school.web.students.create', ['kelas' => $k->id]) }}" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah siswa</a>

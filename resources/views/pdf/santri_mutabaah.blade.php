@@ -247,6 +247,7 @@
 </head>
 
 <body>
+    @include('pdf._kop', ['sembunyikanLogoLama' => true])  {{-- C3: kop lembaga --}}
 
     {{-- HEADER --}}
     <div class="header">

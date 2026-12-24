@@ -143,7 +143,7 @@ class HrLoanController extends Controller
 
     public function export(Request $request)
     {
-        return Spreadsheet::unduh('pinjaman-' . now()->format('Y-m-d'), 'Pinjaman',
+        return \App\Support\Pdf\PdfTabel::unduh('pinjaman-' . now()->format('Y-m-d'), 'Pinjaman',
             ['Nama', 'Departemen', 'Jumlah pinjaman', 'Sisa', 'Cicilan/bulan', 'Tenor (bulan)', 'Keperluan', 'Cara bayar', 'Status', 'Tanggal dibuat'],
             $this->cari($request)->get()->map(fn ($l) => [$l->user?->name, $l->user?->department, (float) $l->amount, (float) $l->balance,
                 (float) $l->monthly_installment, (int) $l->installments, self::KEPERLUAN[$l->purpose_category] ?? $l->purpose_category,

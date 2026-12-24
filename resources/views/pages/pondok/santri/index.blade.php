@@ -1,7 +1,7 @@
 @extends('layouts.tenant')
 @section('title', 'Data Santri')
 @section('header-action')
-    <a href="{{ route('pondok.web.santri.export', request()->query()) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('pondok.web.santri.export', request()->query()) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
     <a href="{{ route('pondok.web.santri.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah santri</a>
 @endsection
 @section('main')

@@ -65,7 +65,7 @@ class PondokMutabaahController extends Controller
     {
         $tgl = PondokAttendanceController::tanggalDari($request)->toDateString();
 
-        return Spreadsheet::unduh('mutabaah-' . $tgl, 'Mutabaah ' . $tgl,
+        return \App\Support\Pdf\PdfTabel::unduh('mutabaah-' . $tgl, 'Mutabaah ' . $tgl,
             ['Tanggal', 'Sesi', 'Santri', 'Kelas', 'Kitab', 'Jilid', 'Halaman', 'Nilai', 'Lanjut / ulang', 'Catatan', 'Ustadz', 'Paraf'],
             $this->daftar($request, $tgl)->get()->map(fn ($m) => [$m->tanggal->format('Y-m-d'), $m->label_sesi, $m->santri?->name, $m->santri?->department,
                 ucfirst($m->kitab), $m->jilid, $m->label_halaman, $m->keterangan, $m->is_lanjut ? 'Lanjut' : 'Ulang', $m->catatan, $m->ustadz?->name,

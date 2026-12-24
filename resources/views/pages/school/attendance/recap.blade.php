@@ -2,7 +2,7 @@
 @section('title', 'Rekap Absensi Siswa')
 @section('header-action')
     <a href="{{ route('school.web.attendance.index') }}" class="btn btn-outline-secondary">&laquo; Absensi harian</a>
-    <a href="{{ route('school.web.attendance.export', array_filter(['dari' => $dari, 'sampai' => $sampai, 'kelas' => $kelas?->id])) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('school.web.attendance.export', array_filter(['dari' => $dari, 'sampai' => $sampai, 'kelas' => $kelas?->id])) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
 @endsection
 @section('main')
     <div class="card">

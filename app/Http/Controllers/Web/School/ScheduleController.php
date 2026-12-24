@@ -248,7 +248,7 @@ class ScheduleController extends Controller
         $kolom = $rows ? array_keys($rows[0]) : ['keterangan'];
         $isi = $rows ? array_map('array_values', $rows) : [['Tidak ada data pada rentang ini']];
 
-        return Spreadsheet::unduh("{$tab}_{$dari}_{$sampai}" . ($kelas ? '_' . preg_replace('/[^A-Za-z0-9]+/', '_', $kelas->name) : ''),
+        return \App\Support\Pdf\PdfTabel::unduh("{$tab}_{$dari}_{$sampai}" . ($kelas ? '_' . preg_replace('/[^A-Za-z0-9]+/', '_', $kelas->name) : ''),
             mb_substr($judul, 0, 30), array_map(fn ($k) => str_replace('_', ' ', $k), $kolom), $isi);
     }
 

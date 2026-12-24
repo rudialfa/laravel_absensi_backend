@@ -1,7 +1,7 @@
 @extends('layouts.tenant')
 @section('title', 'Laporan Bulanan ' . $periode)
 @php $warna = ['submitted' => 'badge-warning', 'approved' => 'badge-success', 'rejected' => 'badge-danger']; @endphp
-@section('header-action')<a href="{{ route('hr.reports.monthly.export', ['bulan' => $bulan]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>@endsection
+@section('header-action')<a href="{{ route('hr.reports.monthly.export', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>@endsection
 @section('main')
     @include('pages.hr.reports._tabs')
     <div class="card">

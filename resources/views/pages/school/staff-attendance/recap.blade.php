@@ -2,7 +2,7 @@
 @section('title', 'Rekap Absensi Guru & Staf')
 @section('header-action')
     <a href="{{ route('school.web.staff-attendance.index') }}" class="btn btn-outline-secondary">&laquo; Absensi harian</a>
-    <a href="{{ route('school.web.staff-attendance.export', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('school.web.staff-attendance.export', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
 @endsection
 @section('main')
     @php $peran = \App\Http\Controllers\Web\School\StaffAttendanceController::PERAN; @endphp

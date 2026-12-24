@@ -3,7 +3,7 @@
 @php $r = $hari['ringkas']; $tgl = $hari['tanggal']; $C = \App\Http\Controllers\Web\Pondok\PondokAttendanceController::class; @endphp
 @section('header-action')
     <a href="{{ route('pondok.web.attendance.recap') }}" class="btn btn-outline-primary">Rekap bulanan</a>
-    <a href="{{ route('pondok.web.attendance.export', request()->query()) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('pondok.web.attendance.export', request()->query()) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
 @endsection
 @section('main')
     <div class="card">

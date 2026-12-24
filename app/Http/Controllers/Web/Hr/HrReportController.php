@@ -127,7 +127,7 @@ class HrReportController extends Controller
             ->when($status === 'sore', fn ($q) => $q->whereNull('achievement'))
             ->orderBy('date')->orderBy('user_id')->get();
 
-        return Spreadsheet::unduh('laporan-harian-' . $label, 'Harian ' . substr($label, 0, 20),
+        return \App\Support\Pdf\PdfTabel::unduh('laporan-harian-' . $label, 'Harian ' . substr($label, 0, 20),
             ['Tanggal', 'Nama', 'Departemen', 'Target', 'Capaian', 'Status', 'Alasan tidak tercapai'],
             $rows->map(fn ($r) => [$r->date?->format('Y-m-d'), $r->user?->name, $r->user?->department, $r->target, $r->achievement,
                 $r->achievement === null ? 'Belum diisi sore' : ($r->is_achieved ? 'Tercapai' : 'Tidak tercapai'), $r->reason_not_achieved]));
@@ -186,7 +186,7 @@ class HrReportController extends Controller
         $rows = MonthlyReport::with(['user:id,name,department', 'approver:id,name'])->where('company_id', $this->cid($request))
             ->where('year', $tahun)->where('month', $bulan)->where('status', '!=', 'draft')->get()->sortBy(fn ($r) => $r->user?->name);
 
-        return Spreadsheet::unduh('laporan-bulanan-' . $label, 'Bulanan ' . $label,
+        return \App\Support\Pdf\PdfTabel::unduh('laporan-bulanan-' . $label, 'Bulanan ' . $label,
             ['Nama', 'Departemen', 'Target', 'Capaian', 'Kendala', 'Solusi', 'Status', 'Nilai', 'Catatan HR', 'Dinilai oleh'],
             $rows->map(fn ($r) => [$r->user?->name, $r->user?->department, $r->target, $r->achievement, $r->problem, $r->solution,
                 $r->status_label, $r->status === 'approved' ? (float) $r->score : null, $r->approval_note, $r->approver?->name]));
@@ -221,7 +221,7 @@ class HrReportController extends Controller
         $rows = PerformanceScore::with('user:id,name,department')->where('company_id', $this->cid($request))
             ->where('year', $tahun)->where('month', $bulan)->orderByDesc('final_score')->get();
 
-        return Spreadsheet::unduh('kpi-' . $label, 'KPI ' . $label,
+        return \App\Support\Pdf\PdfTabel::unduh('kpi-' . $label, 'KPI ' . $label,
             ['Peringkat', 'Nama', 'Departemen', 'Target harian', 'Tercapai', 'Persen tercapai', 'Skor akhir'],
             $rows->values()->map(fn ($s, $i) => [$i + 1, $s->user?->name, $s->user?->department, (int) $s->total_targets, (int) $s->targets_achieved,
                 (float) $s->achievement_rate, (float) $s->final_score]));

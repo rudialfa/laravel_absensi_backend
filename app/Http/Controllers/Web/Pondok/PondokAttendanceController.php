@@ -71,7 +71,7 @@ class PondokAttendanceController extends Controller
     {
         [$hari, $rows] = $this->hari($request);
 
-        return Spreadsheet::unduh('absensi-santri-' . $hari['tanggal']->toDateString(), 'Absensi ' . $hari['tanggal']->format('d-m-Y'),
+        return \App\Support\Pdf\PdfTabel::unduh('absensi-santri-' . $hari['tanggal']->toDateString(), 'Absensi ' . $hari['tanggal']->format('d-m-Y'),
             ['Nama', 'Kelas', 'Kamar', 'Status', 'Jam masuk', 'Jam pulang', 'Telat (menit)', 'Pulang cepat (menit)', 'Cara', 'Keterangan izin'],
             $rows->map(fn ($r) => [$r['user']->name, $r['user']->department, $r['user']->position, $r['label'], $r['masuk'], $r['pulang'],
                 $r['telat'], $r['pulang_cepat'], $r['cara'], $r['izin']]));
@@ -90,7 +90,7 @@ class PondokAttendanceController extends Controller
         [$tahun, $bulan] = self::bulanDari($request);
         $r = $this->laporan->bulan($request->user()->company, $tahun, $bulan);
 
-        return Spreadsheet::unduh(sprintf('rekap-absensi-santri-%04d-%02d', $tahun, $bulan), sprintf('Rekap %02d-%04d', $bulan, $tahun),
+        return \App\Support\Pdf\PdfTabel::unduh(sprintf('rekap-absensi-santri-%04d-%02d', $tahun, $bulan), sprintf('Rekap %02d-%04d', $bulan, $tahun),
             ['Nama', 'Kelas', 'Kamar', 'Hadir (hari)', 'Tepat waktu', 'Terlambat (kali)', 'Total telat (menit)', 'Pulang cepat (kali)', 'Izin (hari)', 'Tanpa keterangan (hari)'],
             collect($r['rows'])->map(fn ($x) => [$x['user']->name, $x['user']->department, $x['user']->position, $x['hadir'], $x['tepat'], $x['terlambat'],
                 $x['menit_telat'], $x['pulang_cepat'], $x['izin'], $x['tanpa_keterangan']]));

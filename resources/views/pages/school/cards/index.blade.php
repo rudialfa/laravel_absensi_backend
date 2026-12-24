@@ -1,7 +1,7 @@
 @extends('layouts.tenant')
 @section('title', 'Kartu RFID')
 @section('header-action')
-    <a href="{{ route('school.web.cards.export', request()->query()) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('school.web.cards.export', request()->query()) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
 @endsection
 @section('main')
     @php $status = request('status', 'aktif'); @endphp

@@ -1,7 +1,7 @@
 @extends('layouts.tenant')
 @section('title', 'Laporan Kerja Harian')
 {{-- C2: rentang tanggal (dari - sampai), saring karyawan & status; unduhan mengikuti filter --}}
-@section('header-action')<a href="{{ route('hr.reports.daily.export', array_filter(['dari' => $rg['dari']->toDateString(), 'sampai' => $rg['sampai']->toDateString(), 'karyawan' => $pilih ?: null, 'status' => $status ?: null])) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh {{ \App\Support\Web\LaporanHarianRentang::label($rg['dari'], $rg['sampai']) }}</a>@endsection
+@section('header-action')<a href="{{ route('hr.reports.daily.export', array_filter(['dari' => $rg['dari']->toDateString(), 'sampai' => $rg['sampai']->toDateString(), 'karyawan' => $pilih ?: null, 'status' => $status ?: null])) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF {{ \App\Support\Web\LaporanHarianRentang::label($rg['dari'], $rg['sampai']) }}</a>@endsection
 @section('main')
     @include('pages.hr.reports._tabs')
     @include('pages.partials.laporan-harian-rentang', ['routeIndex' => 'hr.reports.index', 'routeShow' => 'hr.reports.daily.show', 'orangParam' => 'karyawan', 'orangLabel' => 'Karyawan'])

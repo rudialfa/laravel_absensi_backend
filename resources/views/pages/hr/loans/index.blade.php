@@ -6,7 +6,7 @@
     $warna = ['pending' => 'badge-warning', 'active' => 'badge-primary', 'paid' => 'badge-success', 'rejected' => 'badge-danger', 'canceled' => 'badge-light'];
 @endphp
 @section('header-action')
-    <a href="{{ route('hr.loans.export', request()->query()) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('hr.loans.export', request()->query()) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
     <a href="{{ route('hr.loans.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Buat pinjaman</a>
 @endsection
 @section('main')

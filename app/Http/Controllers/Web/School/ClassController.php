@@ -96,7 +96,7 @@ class ClassController extends Controller
         $wali = $this->waliUtama($siswa->pluck('id')->all());
         $no = 0;
 
-        return Spreadsheet::unduh('kelas_' . preg_replace('/[^A-Za-z0-9]+/', '_', $k->name) . '_' . now()->format('Ymd'), 'Kelas ' . $k->name,
+        return \App\Support\Pdf\PdfTabel::unduh('kelas_' . preg_replace('/[^A-Za-z0-9]+/', '_', $k->name) . '_' . now()->format('Ymd'), 'Kelas ' . $k->name,
             ['No', 'NIS', 'NISN', 'Nama', 'JK', 'Mukim', 'UID Kartu', 'Wali utama', 'HP wali', 'Aplikasi wali'],
             $siswa->map(function (Student $s) use (&$no, $wali) {
                 $w = $wali[$s->id] ?? null;

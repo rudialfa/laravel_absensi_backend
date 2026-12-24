@@ -132,7 +132,7 @@ class StaffAttendanceController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return Spreadsheet::unduh("rekap_absensi_guru_staf_{$dari}_{$sampai}", 'Guru & staf',
+        return \App\Support\Pdf\PdfTabel::unduh("rekap_absensi_guru_staf_{$dari}_{$sampai}", 'Guru & staf',
             ['Nama', 'Peran', 'Hadir', 'Terlambat', 'Menit terlambat', 'Izin', 'Sakit', 'Dinas', 'Alpa', 'Total tercatat'],
             array_map(fn ($r) => [$r['nama'], self::PERAN[$r['role']] ?? $r['role'], $r['hadir'], $r['terlambat'], $r['menit_terlambat'],
                 $r['izin'], $r['sakit'], $r['dinas'], $r['alpa'], $r['total_tercatat']], $rows));

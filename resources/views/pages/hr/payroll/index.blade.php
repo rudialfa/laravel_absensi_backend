@@ -3,7 +3,7 @@
 @php $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.'); $warna = ['draft' => 'badge-light', 'approved' => 'badge-primary', 'paid' => 'badge-success']; @endphp
 @section('header-action')
     <a href="{{ route('hr.payrolls.salaries') }}" class="btn btn-outline-primary"><i class="fas fa-wallet"></i> Gaji pokok</a>
-    <a href="{{ route('hr.payrolls.export', ['bulan' => $bulan]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('hr.payrolls.export', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
 @endsection
 @section('main')
     @if ($tanpaGaji)

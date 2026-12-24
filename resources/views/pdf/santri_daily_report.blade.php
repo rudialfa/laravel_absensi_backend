@@ -177,6 +177,7 @@
 </head>
 
 <body>
+    @include('pdf._kop')  {{-- C3: kop lembaga --}}
     <div class="header">
         <div>
             <div class="company-name">Laporan Harian Santri</div>

@@ -1,6 +1,6 @@
 @extends('layouts.tenant')
 @section('title', 'KPI ' . $periode)
-@section('header-action')<a href="{{ route('hr.reports.kpi.export', ['bulan' => $bulan]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>@endsection
+@section('header-action')<a href="{{ route('hr.reports.kpi.export', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>@endsection
 @section('main')
     @include('pages.hr.reports._tabs')
     <div class="card">

@@ -1,7 +1,7 @@
 @extends('layouts.tenant')
 @section('title', 'Data Karyawan')
 @section('header-action')
-    <a href="{{ route('hr.employees.export', request()->query()) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('hr.employees.export', request()->query()) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
     <a href="{{ route('hr.employees.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah karyawan</a>
 @endsection
 @section('main')

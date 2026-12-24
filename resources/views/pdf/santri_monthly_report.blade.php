@@ -187,6 +187,7 @@
 </head>
 
 <body>
+    @include('pdf._kop')  {{-- C3: kop lembaga --}}
     <div class="header">
         <div>
             <div style="font-size:14px; font-weight:700; color:#1a6b3c;">Laporan Bulanan Santri</div>

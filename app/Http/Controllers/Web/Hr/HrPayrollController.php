@@ -264,7 +264,7 @@ class HrPayrollController extends Controller
         [$awal, $akhir, $bulan] = $this->periode($request->query('bulan'));
         $rows = $this->query($request, $awal, $akhir)->get()->sortBy(fn ($p) => $p->user?->name);
 
-        return Spreadsheet::unduh('payroll-' . $bulan, 'Payroll ' . $bulan,
+        return \App\Support\Pdf\PdfTabel::unduh('payroll-' . $bulan, 'Payroll ' . $bulan,
             ['Nama', 'Jabatan', 'Departemen', 'Gaji pokok', 'Upah lembur', 'Bonus', 'Tunjangan', 'Potongan', 'Gaji bersih', 'Status'],
             $rows->map(fn ($p) => [$p->user?->name, $p->user?->position, $p->user?->department, (float) $p->base_salary, (float) $p->overtime_pay,
                 (float) $p->bonus, (float) $p->allowance, (float) $p->deductions, (float) $p->net_pay, self::STATUS[$p->status] ?? $p->status]));

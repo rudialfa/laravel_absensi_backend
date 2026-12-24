@@ -36,7 +36,7 @@ class HrAttendanceController extends Controller
         $tanggal = $this->tanggal($request->query('tanggal'));
         $hari = $this->laporan->hari($c, $tanggal);
 
-        return Spreadsheet::unduh('absensi-' . $tanggal->toDateString(), 'Absensi ' . $tanggal->format('d-m-Y'),
+        return \App\Support\Pdf\PdfTabel::unduh('absensi-' . $tanggal->toDateString(), 'Absensi ' . $tanggal->format('d-m-Y'),
             ['Nama', 'Jabatan', 'Departemen', 'Status', 'Jam masuk', 'Jam pulang', 'Telat (menit)', 'Pulang cepat (menit)', 'Cara absen', 'Catatan'],
             collect($hari['rows'])->map(fn ($r) => [$r['user']->name, $r['user']->position, $r['user']->department, $r['label'],
                 $r['masuk'], $r['pulang'], $r['telat'], $r['pulang_cepat'], $r['cara'], $r['catatan']]));
@@ -57,7 +57,7 @@ class HrAttendanceController extends Controller
         [$tahun, $bulan] = $this->bulan($request->query('bulan'));
         $r = $this->laporan->bulan($request->user()->company, $tahun, $bulan);
 
-        return Spreadsheet::unduh(sprintf('rekap-absensi-%04d-%02d', $tahun, $bulan), sprintf('Rekap %02d-%04d', $bulan, $tahun),
+        return \App\Support\Pdf\PdfTabel::unduh(sprintf('rekap-absensi-%04d-%02d', $tahun, $bulan), sprintf('Rekap %02d-%04d', $bulan, $tahun),
             ['Nama', 'Jabatan', 'Departemen', 'Hadir (hari)', 'Tepat waktu', 'Terlambat (kali)', 'Total telat (menit)', 'Pulang cepat (kali)',
                 'Total pulang cepat (menit)', 'Izin (hari)', 'Cuti (hari)', 'Tanpa keterangan (hari)', 'Lembur disetujui (menit)', 'Absen lewat scan'],
             collect($r['rows'])->map(fn ($x) => [$x['user']->name, $x['user']->position, $x['user']->department, $x['hadir'], $x['tepat'], $x['terlambat'],

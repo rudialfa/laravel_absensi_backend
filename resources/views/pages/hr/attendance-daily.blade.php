@@ -6,7 +6,7 @@
     $pilihan = ['' => 'Semua', 'hadir' => 'Hadir (termasuk terlambat)', 'terlambat' => 'Terlambat', 'izin' => 'Izin', 'cuti' => 'Cuti', 'belum' => 'Belum absen', 'tidak_hadir' => 'Tidak hadir', 'libur' => 'Libur'];
 @endphp
 @section('header-action')
-    <a href="{{ route('hr.attendance.daily.export', ['tanggal' => $tgl->toDateString()]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('hr.attendance.daily.export', ['tanggal' => $tgl->toDateString()]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
 @endsection
 @section('main')
     <div class="card">

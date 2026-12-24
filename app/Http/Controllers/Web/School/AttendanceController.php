@@ -185,6 +185,6 @@ class AttendanceController extends Controller
         }
         $nama = ($kelas ? 'rekap_absensi_' . preg_replace('/[^A-Za-z0-9]+/', '_', $kelas->name) : 'rekap_absensi_kelas') . "_{$dari}_{$sampai}";
 
-        return Spreadsheet::unduh($nama, $kelas ? 'Kelas ' . $kelas->name : 'Rekap kelas', $judul, array_map('array_values', $rows));
+        return \App\Support\Pdf\PdfTabel::unduh($nama, $kelas ? 'Kelas ' . $kelas->name : 'Rekap kelas', $judul, array_map('array_values', $rows));
     }
 }

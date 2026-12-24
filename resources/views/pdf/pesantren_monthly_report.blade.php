@@ -162,6 +162,7 @@
 </head>
 
 <body>
+    @include('pdf._kop', ['sembunyikanLogoLama' => true])  {{-- C3: kop lembaga --}}
     <div class="header">
         @if (!empty($company->image_url))
             <img class="logo" src="{{ public_path($company->image_url) }}" alt="Logo">

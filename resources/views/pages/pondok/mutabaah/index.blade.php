@@ -2,7 +2,7 @@
 @section('title', "Mutaba'ah & Tahfidz")
 @section('header-action')
     <a href="{{ route('pondok.web.mutabaah.rekap') }}" class="btn btn-outline-primary">Rekap posisi</a>
-    <a href="{{ route('pondok.web.mutabaah.export', request()->query() + ['tanggal' => $tgl]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('pondok.web.mutabaah.export', request()->query() + ['tanggal' => $tgl]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
     <a href="{{ route('pondok.web.mutabaah.create', ['tanggal' => $tgl]) }}" class="btn btn-primary"><i class="fas fa-plus"></i> Catat ngaji</a>
 @endsection
 @section('main')

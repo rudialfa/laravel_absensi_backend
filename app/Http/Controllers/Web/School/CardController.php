@@ -57,7 +57,7 @@ class CardController extends Controller
     {
         $rows = $this->cari($request)->get();
 
-        return Spreadsheet::unduh('kartu_rfid_' . now()->format('Ymd'), 'Kartu RFID',
+        return \App\Support\Pdf\PdfTabel::unduh('kartu_rfid_' . now()->format('Ymd'), 'Kartu RFID',
             ['UID', 'Status', 'Pemegang', 'Jenis', 'NIS / email', 'Kelas', 'Dipasang', 'Dinonaktifkan', 'Alasan'],
             $rows->map(fn (RfidCard $k) => [
                 $k->uid, $k->status, $k->cardable?->name ?? '(terhapus)', $k->cardable instanceof Student ? 'siswa' : 'pegawai',

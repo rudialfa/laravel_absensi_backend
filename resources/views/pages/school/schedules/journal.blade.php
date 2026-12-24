@@ -31,7 +31,7 @@
     <div class="card">
         <div class="card-header"><h4>{{ $judul }} <small class="text-muted">{{ \Carbon\Carbon::parse($dari)->format('d/m/Y') }} – {{ \Carbon\Carbon::parse($sampai)->format('d/m/Y') }}</small></h4>
             @unless ($pesan)
-                <div class="card-header-action"><a href="{{ route('school.web.schedules.journal.export', array_filter(['tab' => $tab, 'dari' => $dari, 'sampai' => $sampai, 'kelas' => $kelas?->id, 'guru' => $guru?->id])) }}" class="btn btn-sm btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a></div>
+                <div class="card-header-action"><a href="{{ route('school.web.schedules.journal.export', array_filter(['tab' => $tab, 'dari' => $dari, 'sampai' => $sampai, 'kelas' => $kelas?->id, 'guru' => $guru?->id])) }}" class="btn btn-sm btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a></div>
             @endunless
         </div>
         <div class="card-body p-0">

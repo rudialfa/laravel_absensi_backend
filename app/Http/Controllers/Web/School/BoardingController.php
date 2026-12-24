@@ -212,7 +212,7 @@ class BoardingController extends Controller
         [$dari, $sampai, $d, $rows] = $this->dataRekap($request);
         $rows = array_map(fn ($r) => array_filter($r, fn ($x) => ! str_starts_with((string) $x, '_'), ARRAY_FILTER_USE_KEY), $rows);
 
-        return Spreadsheet::unduh("rekap_asrama_{$dari}_{$sampai}", 'Rekap asrama',
+        return \App\Support\Pdf\PdfTabel::unduh("rekap_asrama_{$dari}_{$sampai}", 'Rekap asrama',
             $rows ? array_map(fn ($x) => str_replace('_', ' ', $x), array_keys($rows[0])) : ['keterangan'],
             $rows ? array_map('array_values', $rows) : [['Tidak ada data pada rentang ini']]);
     }

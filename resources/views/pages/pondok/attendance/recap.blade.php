@@ -2,7 +2,7 @@
 @section('title', 'Rekap Absensi Santri')
 @section('header-action')
     <a href="{{ route('pondok.web.attendance.index') }}" class="btn btn-outline-secondary">&laquo; Harian</a>
-    <a href="{{ route('pondok.web.attendance.recap.export', ['bulan' => $bulan]) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Excel</a>
+    <a href="{{ route('pondok.web.attendance.recap.export', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF tabel</a>
     <a href="{{ route('pondok.web.attendance.recap.pdf', ['bulan' => $bulan]) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> PDF</a>
 @endsection
 @section('main')

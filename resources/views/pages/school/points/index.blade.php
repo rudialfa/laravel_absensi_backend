@@ -46,7 +46,7 @@
 
     <div class="card">
         <div class="card-header"><h4>Rekap poin per kelas</h4>
-            @if ($kelas)<div class="card-header-action"><a href="{{ route('school.web.points.export', ['kelas' => $kelas->id]) }}" class="btn btn-sm btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a></div>@endif
+            @if ($kelas)<div class="card-header-action"><a href="{{ route('school.web.points.export', ['kelas' => $kelas->id]) }}" class="btn btn-sm btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a></div>@endif
         </div>
         <div class="card-body pb-2">
             <form class="form-row" method="GET">

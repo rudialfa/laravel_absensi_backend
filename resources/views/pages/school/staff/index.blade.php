@@ -1,7 +1,7 @@
 @extends('layouts.tenant')
 @section('title', 'Guru & Staf')
 @section('header-action')
-    <a href="{{ route('school.web.staff.export', request()->query()) }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a>
+    <a href="{{ route('school.web.staff.export', request()->query()) }}" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a>
     @if ($ubah)<a href="{{ route('school.web.staff.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah pegawai</a>@endif
 @endsection
 @section('main')

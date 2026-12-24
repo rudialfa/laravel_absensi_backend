@@ -81,7 +81,7 @@ class PointController extends Controller
         $kelas = SchoolClass::findOrFail((int) $request->query('kelas'));
         $rows = $this->poin->rekapKelas($kelas, $this->hariIni());
 
-        return Spreadsheet::unduh('poin_kelas_' . preg_replace('/[^A-Za-z0-9]+/', '_', $kelas->name) . '_' . now()->format('Ymd'), 'Poin ' . $kelas->name,
+        return \App\Support\Pdf\PdfTabel::unduh('poin_kelas_' . preg_replace('/[^A-Za-z0-9]+/', '_', $kelas->name) . '_' . now()->format('Ymd'), 'Poin ' . $kelas->name,
             ['NIS', 'Nama', 'Pelanggaran', 'Prestasi', 'Total', 'Ambang tercapai', 'Periode'],
             array_map(fn ($r) => [$r['nis'], $r['nama'], $r['pelanggaran'], $r['prestasi'], $r['total'], $r['ambang'], $r['periode']], $rows));
     }

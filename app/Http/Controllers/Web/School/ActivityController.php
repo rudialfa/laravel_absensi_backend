@@ -267,7 +267,7 @@ class ActivityController extends Controller
         [$dari, $sampai, $k, $rows] = $this->dataRekap($request);
         $rows = array_map(fn ($r) => array_filter($r, fn ($x) => ! str_starts_with((string) $x, '_'), ARRAY_FILTER_USE_KEY), $rows);
 
-        return Spreadsheet::unduh("rekap_kegiatan_{$dari}_{$sampai}", 'Rekap kegiatan',
+        return \App\Support\Pdf\PdfTabel::unduh("rekap_kegiatan_{$dari}_{$sampai}", 'Rekap kegiatan',
             $rows ? array_map(fn ($x) => str_replace('_', ' ', $x), array_keys($rows[0])) : ['keterangan'],
             $rows ? array_map('array_values', $rows) : [['Tidak ada data pada rentang ini']]);
     }

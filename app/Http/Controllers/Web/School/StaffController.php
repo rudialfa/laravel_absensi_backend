@@ -62,7 +62,7 @@ class StaffController extends Controller
         $staf = SchoolStaff::with('unit:id,name')->whereIn('user_id', $rows->pluck('id'))->get()->keyBy('user_id');
         $kartu = RfidCard::where('cardable_type', (new User())->getMorphClass())->whereIn('cardable_id', $rows->pluck('id'))->whereNotNull('active_uid')->pluck('uid', 'cardable_id');
 
-        return Spreadsheet::unduh('guru_staf_' . now()->format('Ymd'), 'Guru & staf',
+        return \App\Support\Pdf\PdfTabel::unduh('guru_staf_' . now()->format('Ymd'), 'Guru & staf',
             ['Nama', 'Email', 'No. HP', 'Peran', 'NIP', 'NUPTK', 'Jabatan', 'Status kepegawaian', 'Unit', 'Mulai bertugas', 'UID kartu', 'Aktif'],
             $rows->map(function (User $u) use ($staf, $kartu) {
                 $s = $staf->get($u->id);

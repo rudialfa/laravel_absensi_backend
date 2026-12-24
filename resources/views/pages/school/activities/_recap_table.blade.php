@@ -15,7 +15,7 @@
 @endphp
 <div class="card">
     <div class="card-header"><h4>{{ \Carbon\Carbon::parse($dari)->format('d/m/Y') }} – {{ \Carbon\Carbon::parse($sampai)->format('d/m/Y') }} <small class="text-muted">{{ count($rows) }} baris</small></h4>
-        <div class="card-header-action"><a href="{{ $unduh }}" class="btn btn-sm btn-success"><i class="fas fa-file-excel"></i> Unduh Excel</a></div></div>
+        <div class="card-header-action"><a href="{{ $unduh }}" class="btn btn-sm btn-danger"><i class="fas fa-file-pdf"></i> Unduh PDF</a></div></div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-striped table-sm mb-0 tw-table">

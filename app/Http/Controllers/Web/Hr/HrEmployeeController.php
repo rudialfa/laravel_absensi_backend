@@ -75,7 +75,7 @@ class HrEmployeeController extends Controller
     {
         $rows = $this->cari($request)->get();
 
-        return Spreadsheet::unduh('karyawan-' . now()->format('Y-m-d'), 'Karyawan',
+        return \App\Support\Pdf\PdfTabel::unduh('karyawan-' . now()->format('Y-m-d'), 'Karyawan',
             ['Nama', 'Email', 'No. HP', 'Jabatan', 'Departemen', 'Status', 'Shift hari ini', 'Jam shift'],
             $rows->map(function ($u) {
                 $s = $this->shiftHariIni($u);

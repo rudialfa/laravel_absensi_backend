@@ -156,6 +156,7 @@
 </head>
 
 <body>
+    @include('pdf._kop', ['sembunyikanLogoLama' => true])  {{-- C3: kop lembaga --}}
     @php
         // W9b: controller exportAllPdf mengirim $summaryData (per santri), view ini membaca $attendances / $stats.
         // Susun dari summaryData bila belum ada, supaya PDF rekap (web & aplikasi HP ustadz) tidak error.
