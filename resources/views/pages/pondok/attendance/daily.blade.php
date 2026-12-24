@@ -24,7 +24,11 @@
                 <span class="badge badge-kode-izin">Izin {{ $r['izin'] }}</span> <span class="badge badge-kode-belum">Belum {{ $r['belum'] }}</span>
                 <span class="badge badge-kode-tidak_hadir">Tidak hadir {{ $r['tidak_hadir'] }}</span>
             </div>
-            <small class="text-muted d-block mt-2">Absen santri dilakukan di aplikasi HP (lokasi + wajah). Halaman ini hanya melihat.</small>
+            <small class="text-muted d-block mt-2">Absen santri dilakukan di aplikasi HP (lokasi + wajah).
+                @if (\Illuminate\Support\Facades\Route::has('pondok.web.mark')) {{-- C10c --}}
+                    Bila HP santri tidak ada, ustadz bisa <a href="{{ route('pondok.web.mark') }}" class="font-weight-bold">tandai absen santri lewat web</a> (foto + lokasi).
+                @endif
+            </small>
         </div>
     </div>
     <div class="card">

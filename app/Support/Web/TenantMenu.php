@@ -142,10 +142,12 @@ class TenantMenu
                 ['route' => 'pondok.web.ringkasan', 'active' => 'pondok.web.ringkasan', 'icon' => 'fa-th-large', 'label' => 'Ringkasan Hari Ini'], // C10b
                 ['route' => 'pondok.web.analytics', 'active' => 'pondok.web.analytics*', 'icon' => 'fa-chart-line', 'label' => 'Analitik'], // C10b
                 ['route' => 'pondok.web.sholat', 'active' => 'pondok.web.sholat', 'icon' => 'fa-mosque', 'label' => 'Jadwal Sholat'], // C10b
+                ['route' => 'pondok.web.absen.self', 'active' => 'pondok.web.absen.self*', 'icon' => 'fa-camera', 'label' => 'Absen Saya'], // C10c
             ],
             'Santri' => [
                 ['route' => 'pondok.web.santri.index', 'active' => 'pondok.web.santri.*', 'icon' => 'fa-user-graduate', 'label' => 'Data Santri'],
                 ['route' => 'pondok.web.attendance.index', 'active' => 'pondok.web.attendance.*', 'icon' => 'fa-calendar-check', 'label' => 'Absensi'],
+                ['route' => 'pondok.web.mark', 'active' => 'pondok.web.mark*', 'icon' => 'fa-hand-pointer', 'label' => 'Tandai Absen Santri'], // C10c
                 ['route' => 'pondok.web.permissions.index', 'active' => 'pondok.web.permissions.*', 'icon' => 'fa-user-check', 'label' => 'Izin'],
                 ['route' => 'pondok.web.mutabaah.index', 'active' => 'pondok.web.mutabaah.*', 'icon' => 'fa-quran', 'label' => "Mutaba'ah & Tahfidz"],
                 ['route' => 'pondok.web.quran', 'active' => 'pondok.web.quran*', 'icon' => 'fa-book-open', 'label' => "Al-Qur'an"], // C10b

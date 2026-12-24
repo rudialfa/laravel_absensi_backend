@@ -40,7 +40,11 @@
                 </div>
             </div>
             <div class="card">
-                <div class="card-header"><h4>Absen saya hari ini</h4></div>
+                <div class="card-header"><h4>Absen saya hari ini</h4>
+                    @if (\Illuminate\Support\Facades\Route::has('pondok.web.absen.self')) {{-- C10c --}}
+                        <div class="card-header-action"><a href="{{ route('pondok.web.absen.self') }}" class="btn btn-sm btn-primary"><i class="fas fa-camera"></i> Absen lewat web</a></div>
+                    @endif
+                </div>
                 <div class="card-body">
                     @if ($saya && $saya->time_in)
                         Masuk {{ substr((string) $saya->time_in, 0, 5) }}{{ $saya->late_minutes ? ' (terlambat ' . $saya->late_minutes . ' menit)' : '' }} &middot; pulang {{ $saya->time_out ? substr((string) $saya->time_out, 0, 5) : '–' }}
