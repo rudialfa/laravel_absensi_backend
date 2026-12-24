@@ -173,6 +173,7 @@ return [
         App\Providers\LanggananServiceProvider::class, // C4
         App\Providers\HrWebC5ServiceProvider::class, // C5
         App\Providers\AkunWebC6ServiceProvider::class, // C6
+        App\Providers\KaryawanWebC7ServiceProvider::class, // C7
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,

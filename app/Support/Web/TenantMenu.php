@@ -83,6 +83,7 @@ class TenantMenu
                 ['route' => 'hr.settings.company', 'active' => 'hr.settings.company*', 'icon' => 'fa-building', 'label' => 'Profil Perusahaan'],
                 ['route' => 'hr.settings.attendance', 'active' => 'hr.settings.attendance*', 'icon' => 'fa-map-marker-alt', 'label' => 'Lokasi & Jam Absen'],
                 ['route' => 'hr.settings.notifications', 'active' => 'hr.settings.notifications*', 'icon' => 'fa-bell', 'label' => 'Hari Kerja & Notifikasi'],
+                ['route' => 'hr.settings.webabsen', 'active' => 'hr.settings.webabsen*', 'icon' => 'fa-globe', 'label' => 'Absen Lewat Web'], // C7
             ],
             'Lainnya' => [
                 ['route' => 'namecard.index', 'active' => 'namecard.*', 'icon' => 'fa-id-card', 'label' => 'Kartu Nama'],

@@ -15,6 +15,10 @@
                 <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
                 <h5 class="mb-2">Halo, {{ $user->name }}</h5>
                 <p class="text-muted">Akun Anda dipakai lewat <b>aplikasi {{ \App\Support\Brand::name() }} di HP</b>. Halaman web hanya untuk HR, admin/guru sekolah, dan ustadz.</p>
+                {{-- C7: karyawan perusahaan bisa memakai web karyawan --}}
+                @if (\Illuminate\Support\Facades\Route::has('karyawan.home') && $user->role === 'employee' && $user->company?->type === 'company')
+                    <a href="{{ route('karyawan.home') }}" class="btn btn-primary btn-lg btn-block mb-3"><i class="fas fa-desktop"></i> Buka web karyawan</a>
+                @endif
                 {{-- C6: fitur akun yang sudah ada di web untuk semua peran --}}
                 @if (\Illuminate\Support\Facades\Route::has('akun.chat'))
                     <div class="row no-gutters mb-4">
