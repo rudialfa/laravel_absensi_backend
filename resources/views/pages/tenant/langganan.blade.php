@@ -106,10 +106,11 @@
         <div class="card">
             <div class="card-header"><h4>Riwayat tagihan</h4></div>
             <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-striped mb-0">
-                <thead><tr><th>No. tagihan</th><th>Paket</th><th class="text-right">Total</th><th>Status</th><th>Dibuat</th><th>Dibayar</th></tr></thead>
+                <thead><tr><th>No. tagihan</th><th>Paket</th><th class="text-right">Total</th><th>Status</th><th>Dibuat</th><th>Dibayar</th><th></th></tr></thead>
                 <tbody>@foreach ($riwayat as $r)<tr><td>{{ $r['invoice_number'] ?? '' }}</td><td>{{ $r['plan_name'] ?? '' }}</td><td class="text-right">{{ $rp($r['total_amount'] ?? 0) }}</td>
                     <td><span class="badge badge-{{ ($r['status'] ?? '') === 'paid' ? 'success' : (($r['status'] ?? '') === 'pending' ? 'warning' : 'light') }}">{{ $r['status'] ?? '' }}</span></td>
-                    <td>{{ $tgl($r['issued_at'] ?? null) }}</td><td>{{ $tgl($r['paid_at'] ?? null) }}</td></tr>@endforeach</tbody>
+                    <td>{{ $tgl($r['issued_at'] ?? null) }}</td><td>{{ $tgl($r['paid_at'] ?? null) }}</td>
+                    <td>@if (($r['status'] ?? '') === 'paid' && ! empty($r['id']))<a href="{{ route('langganan.faktur', $r['id']) }}" class="btn btn-sm btn-outline-primary" title="Unduh faktur PDF"><i class="fas fa-file-pdf"></i> Faktur</a>@endif</td></tr>@endforeach</tbody>
             </table></div></div>
         </div>
     @endif

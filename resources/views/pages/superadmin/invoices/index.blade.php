@@ -16,6 +16,7 @@
                 <h1>Invoice</h1>
                 <div class="section-header-button">
                     <a href="{{ route('superadmin.invoices.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Buat Invoice</a>
+                    <a href="{{ route('superadmin.faktur.kop') }}" class="btn btn-light ml-1"><i class="fas fa-heading"></i> Kop Faktur</a>
                 </div>
                 <div class="section-header-breadcrumb">
                     <div class="breadcrumb-item active"><a href="{{ route('superadmin.dashboard') }}">Dashboard</a></div>
@@ -156,6 +157,7 @@
                                             <td class="text-center">
                                                 <a href="{{ route('superadmin.invoices.show', $invoice->id) }}" class="btn btn-sm btn-info" title="Detail"><i class="fas fa-eye"></i></a>
                                                 <a href="{{ route('superadmin.invoices.print', $invoice->id) }}" target="_blank" class="btn btn-sm btn-light" title="Cetak"><i class="fas fa-print"></i></a>
+                                                @if ($invoice->status === 'paid')<a href="{{ route('superadmin.faktur.unduh', $invoice->id) }}" class="btn btn-sm btn-primary" title="Unduh faktur PDF"><i class="fas fa-file-pdf"></i></a>@endif
                                             </td>
                                         </tr>
                                     @empty

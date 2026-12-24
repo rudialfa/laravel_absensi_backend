@@ -19,6 +19,7 @@
                 <h1>Detail Invoice</h1>
                 <div class="section-header-button">
                     <a href="{{ route('superadmin.invoices.print', $invoice->id) }}" target="_blank" class="btn btn-light"><i class="fas fa-print"></i> Cetak</a>
+                    @if ($invoice->status === 'paid')<a href="{{ route('superadmin.faktur.unduh', $invoice->id) }}" class="btn btn-primary ml-1"><i class="fas fa-file-pdf"></i> Unduh Faktur PDF</a>@endif
                 </div>
                 <div class="section-header-breadcrumb">
                     <div class="breadcrumb-item active"><a href="{{ route('superadmin.dashboard') }}">Dashboard</a></div>
