@@ -15,6 +15,10 @@ class TenantHome
         if ($u->role === 'superadmin' || (! $u->company_id && $u->role === 'staff')) {
             return route('superadmin.dashboard');
         }
+        // C11: akun wali murid global (tanpa lembaga) memakai web wali
+        if ($u->role === 'wali' && ! $u->company_id && Route::has('wali.web.home')) {
+            return route('wali.web.home');
+        }
         $type = $u->company?->type;
         $tujuan = match (true) {
             $type === 'company' && $u->role === 'hr' => 'company.dashboard',

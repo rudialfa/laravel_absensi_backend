@@ -58,6 +58,9 @@
     </div>
     <div class="text-muted mt-5 text-center">
         Belum punya akun lembaga? <a href="{{ \Illuminate\Support\Facades\Route::has('daftar') ? route('daftar') : '#' }}">Daftarkan lembaga</a>
+        @if (\Illuminate\Support\Facades\Route::has('wali.web.login.form'))
+            <div class="mt-2">Wali murid? <a href="{{ route('wali.web.login.form') }}">Masuk dengan nomor HP</a></div>
+        @endif
     </div>
 @endsection
 
