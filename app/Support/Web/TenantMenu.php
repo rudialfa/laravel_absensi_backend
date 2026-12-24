@@ -27,6 +27,11 @@ class TenantMenu
             default => [],
         };
 
+        // C4: menu Langganan & Tagihan untuk penanggung jawab lembaga
+        if ($menu && \App\Support\Web\Langganan::penagih($u)) {
+            $menu['Langganan'] = [['route' => 'langganan.index', 'active' => 'langganan.*', 'icon' => 'fa-receipt', 'label' => 'Langganan & Tagihan']];
+        }
+
         foreach ($menu as $grup => $items) {
             $items = array_values(array_filter($items, fn ($i) => Route::has($i['route'])));
             if ($items) {

@@ -57,7 +57,7 @@
         </div>
     </div>
     <div class="text-muted mt-5 text-center">
-        Don't have an account? <a href="auth-register.html">Create One</a>
+        Belum punya akun lembaga? <a href="{{ \Illuminate\Support\Facades\Route::has('daftar') ? route('daftar') : '#' }}">Daftarkan lembaga</a>
     </div>
 @endsection
 

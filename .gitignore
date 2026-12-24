@@ -17,3 +17,8 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# C4: foto & unggahan pelanggan tidak masuk git (folder tetap ada lewat file .gitignore di dalamnya)
+/public/image/**
+!/public/image/**/
+!/public/image/**/.gitignore

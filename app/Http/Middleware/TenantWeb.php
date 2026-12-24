@@ -48,7 +48,7 @@ class TenantWeb
             if (! $sub || ! $sub->syncStatus()->isActive()) {
                 return response()->view('pages.tenant.locked', [
                     'judul' => 'Langganan berakhir',
-                    'pesan' => 'Langganan ' . $c->name . ' sudah berakhir. Data tetap aman; perpanjang lewat menu Langganan di aplikasi HP, lalu muat ulang halaman ini.',
+                    'pesan' => 'Langganan ' . $c->name . ' sudah berakhir. Data tetap aman; perpanjang lewat menu Langganan (web atau aplikasi HP), lalu muat ulang halaman ini.',
                 ], 402);
             }
         }

@@ -66,6 +66,11 @@ class LoginController extends Controller
             ]);
         }
 
+        // C4: penanggung jawab lembaga yang belum / tidak lagi berlangganan langsung ke halaman Langganan
+        if (\App\Support\Web\Langganan::perluBayar($user)) {
+            return redirect()->route('langganan.index');
+        }
+
         return redirect()->intended($this->redirectPath($user));
     }
 

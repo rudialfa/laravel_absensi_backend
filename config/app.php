@@ -170,6 +170,7 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
+        App\Providers\LanggananServiceProvider::class, // C4
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,

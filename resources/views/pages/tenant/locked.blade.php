@@ -15,6 +15,14 @@
                 <i class="fas fa-lock fa-3x text-warning mb-3"></i>
                 <h5 class="mb-2">{{ $judul }}</h5>
                 <p class="text-muted">{{ $pesan }}</p>
+                {{-- C4: tombol pilih paket & bayar untuk penanggung jawab lembaga --}}
+                @if (auth()->check() && \Illuminate\Support\Facades\Route::has('langganan.index') && ($judul ?? '') !== 'Lembaga dinonaktifkan')
+                    @if (\App\Support\Web\Langganan::penagih(auth()->user()))
+                        <a href="{{ route('langganan.index') }}" class="btn btn-primary btn-lg btn-block mb-3"><i class="fas fa-credit-card"></i> Pilih paket &amp; bayar</a>
+                    @else
+                        <p class="small text-muted">Hubungi penanggung jawab lembaga (HR / admin sekolah / ustadz pengelola) untuk memperpanjang langganan.</p>
+                    @endif
+                @endif
                 <form method="POST" action="{{ route('logout') }}">@csrf
                     <button class="btn btn-outline-secondary"><i class="fas fa-sign-out-alt"></i> Keluar</button>
                 </form>

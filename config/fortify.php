@@ -144,7 +144,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), // C4: daftar lembaga lewat /daftar (DaftarController)
         // Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),
