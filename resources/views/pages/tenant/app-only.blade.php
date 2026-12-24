@@ -19,6 +19,10 @@
                 @if (\Illuminate\Support\Facades\Route::has('karyawan.home') && $user->role === 'employee' && $user->company?->type === 'company')
                     <a href="{{ route('karyawan.home') }}" class="btn btn-primary btn-lg btn-block mb-3"><i class="fas fa-desktop"></i> Buka web karyawan</a>
                 @endif
+                {{-- C10: santri pondok / TPQ bisa memakai web santri --}}
+                @if (\Illuminate\Support\Facades\Route::has('santri.web.home') && $user->role === 'santri' && $user->company?->type === 'pesantren')
+                    <a href="{{ route('santri.web.home') }}" class="btn btn-success btn-lg btn-block mb-3"><i class="fas fa-desktop"></i> Buka web santri</a>
+                @endif
                 {{-- C6: fitur akun yang sudah ada di web untuk semua peran --}}
                 @if (\Illuminate\Support\Facades\Route::has('akun.chat'))
                     <div class="row no-gutters mb-4">

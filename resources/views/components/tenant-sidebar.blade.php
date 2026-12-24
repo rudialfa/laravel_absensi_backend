@@ -4,6 +4,9 @@
     if (! $menuLembaga && class_exists(\App\Support\Web\KaryawanMenu::class)) {
         $menuLembaga = \App\Support\Web\KaryawanMenu::untuk($me); // C7: menu web karyawan perusahaan
     }
+    if (! $menuLembaga && class_exists(\App\Support\Web\SantriMenu::class)) {
+        $menuLembaga = \App\Support\Web\SantriMenu::untuk($me); // C10: menu web santri pondok / TPQ
+    }
     $rumah = \App\Support\Web\TenantHome::rumah($me);
 @endphp
 <div class="main-sidebar sidebar-style-2">
