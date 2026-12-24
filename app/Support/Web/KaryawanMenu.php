@@ -19,6 +19,17 @@ class KaryawanMenu
         }
         $menu['Karyawan'][] = ['route' => 'karyawan.history', 'active' => 'karyawan.history', 'icon' => 'fa-history', 'label' => 'Riwayat Absen'];
         $menu['Karyawan'][] = ['route' => 'karyawan.shift', 'active' => 'karyawan.shift', 'icon' => 'fa-calendar-alt', 'label' => 'Shift & Hari Libur'];
+        if (Route::has('karyawan.izin')) { // C8
+            $menu['Pengajuan'] = [
+                ['route' => 'karyawan.izin', 'active' => 'karyawan.izin*', 'icon' => 'fa-user-clock', 'label' => 'Izin'],
+                ['route' => 'karyawan.cuti', 'active' => 'karyawan.cuti*', 'icon' => 'fa-umbrella-beach', 'label' => 'Cuti'],
+                ['route' => 'karyawan.lembur', 'active' => 'karyawan.lembur*', 'icon' => 'fa-business-time', 'label' => 'Lembur'],
+            ];
+            $menu['Laporan Kerja'] = [
+                ['route' => 'karyawan.harian', 'active' => 'karyawan.harian*', 'icon' => 'fa-clipboard-check', 'label' => 'Laporan Harian'],
+                ['route' => 'karyawan.bulanan', 'active' => 'karyawan.bulanan*', 'icon' => 'fa-file-alt', 'label' => 'Laporan Bulanan'],
+            ];
+        }
 
         return $menu;
     }

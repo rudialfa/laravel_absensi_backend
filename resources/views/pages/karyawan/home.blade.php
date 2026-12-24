@@ -38,6 +38,21 @@
                     @endif
                 </div>
             </div>
+            @if (\Illuminate\Support\Facades\Route::has('karyawan.izin'))
+                {{-- C8: pintasan pengajuan & laporan kerja --}}
+                <div class="card">
+                    <div class="card-header"><h4>Pengajuan & laporan</h4></div>
+                    <div class="card-body">
+                        <a href="{{ route('karyawan.harian') }}" class="btn btn-outline-primary btn-block"><i class="fas fa-clipboard-check"></i> Laporan harian</a>
+                        <div class="d-flex mt-2">
+                            <a href="{{ route('karyawan.izin') }}" class="btn btn-light flex-fill mr-1"><i class="fas fa-user-clock"></i> Izin</a>
+                            <a href="{{ route('karyawan.cuti') }}" class="btn btn-light flex-fill mr-1"><i class="fas fa-umbrella-beach"></i> Cuti</a>
+                            <a href="{{ route('karyawan.lembur') }}" class="btn btn-light flex-fill"><i class="fas fa-business-time"></i> Lembur</a>
+                        </div>
+                        <a href="{{ route('karyawan.bulanan') }}" class="btn btn-light btn-block mt-2"><i class="fas fa-file-alt"></i> Laporan bulanan</a>
+                    </div>
+                </div>
+            @endif
         </div>
         <div class="col-lg-7">
             <div class="card">
