@@ -15,6 +15,15 @@
                 <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
                 <h5 class="mb-2">Halo, {{ $user->name }}</h5>
                 <p class="text-muted">Akun Anda dipakai lewat <b>aplikasi {{ \App\Support\Brand::name() }} di HP</b>. Halaman web hanya untuk HR, admin/guru sekolah, dan ustadz.</p>
+                {{-- C6: fitur akun yang sudah ada di web untuk semua peran --}}
+                @if (\Illuminate\Support\Facades\Route::has('akun.chat'))
+                    <div class="row no-gutters mb-4">
+                        <div class="col-6 p-1"><a href="{{ route('akun.chat') }}" class="btn btn-light btn-block py-3"><i class="far fa-comments fa-lg d-block mb-1"></i>Chat</a></div>
+                        <div class="col-6 p-1"><a href="{{ route('akun.notifications') }}" class="btn btn-light btn-block py-3"><i class="far fa-bell fa-lg d-block mb-1"></i>Notifikasi</a></div>
+                        <div class="col-6 p-1"><a href="{{ route('akun.profile') }}" class="btn btn-light btn-block py-3"><i class="far fa-user fa-lg d-block mb-1"></i>Profil Saya</a></div>
+                        <div class="col-6 p-1"><a href="{{ route('akun.help') }}" class="btn btn-light btn-block py-3"><i class="fas fa-life-ring fa-lg d-block mb-1"></i>Bantuan</a></div>
+                    </div>
+                @endif
                 <form method="POST" action="{{ route('logout') }}">@csrf
                     <button class="btn btn-outline-danger"><i class="fas fa-sign-out-alt"></i> Keluar</button>
                 </form>
