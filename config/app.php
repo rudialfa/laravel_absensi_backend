@@ -177,6 +177,7 @@ return [
         App\Providers\KaryawanWebC8ServiceProvider::class, // C8
         App\Providers\KaryawanWebC9ServiceProvider::class, // C9
         App\Providers\SantriWebC10ServiceProvider::class, // C10
+        App\Providers\PondokWebC10bServiceProvider::class, // C10b
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,

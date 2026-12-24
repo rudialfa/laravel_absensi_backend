@@ -108,11 +108,12 @@ class PesantrenAnalyticsController extends Controller
             $perHari[] = [
                 'date'      => $tgl,
                 'hari'      => $cursor->locale('id')->isoFormat('dddd'),
-                'hadir'     => $attendances->where('date', $tgl)
+                // C10b: kolom date ber-cast tanggal (Carbon), jadi where('date', '2026-12-01') tidak pernah cocok -> dulu angka per hari selalu 0
+                'hadir'     => $attendances->filter(fn ($a) => \Illuminate\Support\Carbon::parse($a->date)->toDateString() === $tgl)
                     ->whereIn('status', ['on_time', 'late'])->count(),
-                'terlambat' => $attendances->where('date', $tgl)->where('status', 'late')->count(),
-                'alpha'     => $attendances->where('date', $tgl)->where('status', 'absent')->count(),
-                'izin'      => $permissions->where('date_permission', $tgl)->count(),
+                'terlambat' => $attendances->filter(fn ($a) => \Illuminate\Support\Carbon::parse($a->date)->toDateString() === $tgl)->where('status', 'late')->count(),
+                'alpha'     => $attendances->filter(fn ($a) => \Illuminate\Support\Carbon::parse($a->date)->toDateString() === $tgl)->where('status', 'absent')->count(),
+                'izin'      => $permissions->filter(fn ($p) => \Illuminate\Support\Carbon::parse($p->date_permission)->toDateString() === $tgl)->count(),
             ];
             $cursor->addDay();
         }
