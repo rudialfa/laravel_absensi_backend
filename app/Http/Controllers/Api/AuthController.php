@@ -151,11 +151,11 @@ class AuthController extends Controller
                 ],
                 'dashboard_key' => $company->type . '.' . $admin->role
             ], 201);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
+            report($e); // C15: detail galat hanya di log server, tidak dikirim ke pengguna
             return response()->json([
-                'message' => 'Gagal mendaftarkan organisasi',
-                'error'   => $e->getMessage()
+                'message' => 'Gagal mendaftarkan organisasi. Coba lagi; bila berulang hubungi admin.',
             ], 500);
         }
     }

@@ -182,6 +182,7 @@ return [
         App\Providers\WaliWebC11ServiceProvider::class, // C11
         App\Providers\FaceMatchC12aServiceProvider::class, // C12a
         App\Providers\FakturC13ServiceProvider::class, // C13
+        App\Providers\PrayerC15ServiceProvider::class, // C15
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,

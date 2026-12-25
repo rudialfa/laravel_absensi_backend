@@ -115,7 +115,7 @@ class PondokAttendanceController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', 'PDF gagal dibuat: ' . \Illuminate\Support\Str::limit(class_basename($e) . ' - ' . $e->getMessage(), 200));
+            return tap(back()->with('error', 'PDF gagal dibuat. Coba lagi; bila berulang hubungi admin.'), fn () => report($e)); // C15: tanpa detail galat PDF
         }
 
         return is_array($hasil) ? back()->with('error', ApiBridge::pesan($hasil, 'PDF gagal dibuat.')) : $hasil;

@@ -296,9 +296,10 @@ class HrCompanyHolidayController extends Controller
         try {
             $result = $this->notifier->created($holiday);
         } catch (\Throwable $e) {
+            report($e); // C15: detail galat notifikasi hanya di log server
             return response()->json([
                 'status'  => false,
-                'message' => 'Gagal kirim notifikasi: ' . $e->getMessage(),
+                'message' => 'Gagal kirim notifikasi. Coba lagi nanti; bila berulang hubungi admin.',
             ], 500);
         }
 

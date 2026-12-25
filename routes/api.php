@@ -765,11 +765,11 @@
                     });
 
                     Route::prefix('prayers')->group(function () {
-                        Route::get('/today', [PesantrenPrayerController::class, 'today']);
-                        Route::get('/next', [PesantrenPrayerController::class, 'next']);
+                        // C15 dipindah: PesantrenPrayerController today -> routes/api_prayer_c15.php (santri & ustadz)
+                        // C15 dipindah: PesantrenPrayerController next -> routes/api_prayer_c15.php (santri & ustadz)
                         Route::get('/methods', [PesantrenPrayerController::class, 'methods']);
-                        Route::get('/monthly', [PesantrenPrayerController::class, 'monthly']);
-                        Route::get('/{date}', [PesantrenPrayerController::class, 'byDate'])->where('date', '^\d{4}-\d{2}-\d{2}$');
+                        // C15 dipindah: PesantrenPrayerController monthly -> routes/api_prayer_c15.php (santri & ustadz)
+                        // C15 dipindah: PesantrenPrayerController byDate -> routes/api_prayer_c15.php (santri & ustadz)
                     });
 
                     Route::prefix('quran')->group(function () {
@@ -858,10 +858,10 @@
                     });
 
                     Route::prefix('prayers')->group(function () {
-                        Route::get('/today', [SantriPrayerController::class, 'today']);
-                        Route::get('/next', [SantriPrayerController::class, 'next']);
-                        Route::get('/monthly', [SantriPrayerController::class, 'monthly']);
-                        Route::get('/{date}', [SantriPrayerController::class, 'byDate'])->where('date', '^\d{4}-\d{2}-\d{2}$');
+                        // C15 dipindah: SantriPrayerController today -> routes/api_prayer_c15.php (santri & ustadz)
+                        // C15 dipindah: SantriPrayerController next -> routes/api_prayer_c15.php (santri & ustadz)
+                        // C15 dipindah: SantriPrayerController monthly -> routes/api_prayer_c15.php (santri & ustadz)
+                        // C15 dipindah: SantriPrayerController byDate -> routes/api_prayer_c15.php (santri & ustadz)
                     });
 
                     Route::prefix('quran')->group(function () {

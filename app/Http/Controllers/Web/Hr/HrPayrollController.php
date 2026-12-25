@@ -143,7 +143,7 @@ class HrPayrollController extends Controller
 
                 continue;
             }
-            $cicilan += $this->tambahCicilan($request, $p);
+            $cicilan += (int) ($g['loan_installments'] ?? 0) + $this->tambahCicilan($request, $p); // C15: API sudah menambah cicilan
         }
         $lewat = count($hasil['body']['skipped'] ?? []);
         $pesan = 'Payroll ' . $awal->translatedFormat('F Y') . ': ' . ($dibuat->count() - $nonaktif) . ' dibuat'

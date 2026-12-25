@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\Loan;
 use App\Models\OvertimeRequest;
 use App\Models\Payrool;
+use App\Models\PayrollComponent;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -153,6 +154,9 @@ class HrCompanyPayrollController extends Controller
             'status'       => 'draft',
         ]);
 
+        $this->tambahCicilanPinjaman($payroll);
+        $payroll->refresh();
+
         return response()->json([
             'success' => true,
             'message' => 'Payroll berhasil dibuat.',
@@ -277,6 +281,50 @@ class HrCompanyPayrollController extends Controller
         ]);
     }
 
+    /**
+     * C15: cicilan pinjaman "potong gaji" yang masih berjalan -> komponen potongan (sekali per pinjaman),
+     * catatan "Pinjaman #<id> ..." sama dengan web HR (web melewati yang sudah ada). Saldo pinjaman TIDAK diubah:
+     * pembayaran tetap dicatat HR di menu Pinjaman.
+     */
+    private function tambahCicilanPinjaman(Payrool $payroll): int
+    {
+        if ($payroll->status !== 'draft') {
+            return 0;
+        }
+        $ada = PayrollComponent::where('payroll_id', $payroll->id)->where('note', 'like', 'Pinjaman #%')->pluck('note');
+        $n = 0;
+        $pinjaman = Loan::where('user_id', $payroll->user_id)->where('status', 'active')
+            ->where('payment_type', 'salary_deduction')->where('balance', '>', 0)->orderBy('id')->get();
+        foreach ($pinjaman as $l) {
+            $tanda = 'Pinjaman #' . $l->id;
+            if ($ada->contains(fn ($x) => str_starts_with((string) $x, $tanda . ' '))) {
+                continue;
+            }
+            $per = (float) $l->monthly_installment > 0 ? (float) $l->monthly_installment
+                : ((int) $l->installments > 0 ? (float) $l->amount / (int) $l->installments : (float) $l->balance);
+            $jumlah = round(min($per, (float) $l->balance), 2);
+            if ($jumlah <= 0) {
+                continue;
+            }
+            PayrollComponent::create([
+                'payroll_id' => $payroll->id, 'name' => 'Cicilan pinjaman', 'type' => 'deduction', 'amount' => $jumlah,
+                'note' => $tanda . ' (sisa Rp ' . number_format((float) $l->balance, 0, ',', '.') . '). Catat pembayarannya di menu Pinjaman.',
+            ]);
+            $n++;
+        }
+        if ($n) {
+            $tambah = (float) $payroll->components()->where('type', 'addition')->sum('amount');
+            $potong = (float) $payroll->components()->where('type', 'deduction')->sum('amount');
+            $payroll->update([
+                'allowance'  => $tambah,
+                'deductions' => $potong,
+                'net_pay'    => max(0, (float) $payroll->base_salary + (float) $payroll->overtime_pay + (float) $payroll->bonus + $tambah - $potong),
+            ]);
+        }
+
+        return $n;
+    }
+
     // =========================================================================
     // GENERATE (otomatis semua karyawan)
     // =========================================================================
@@ -324,35 +372,33 @@ class HrCompanyPayrollController extends Controller
 
                 $overtimePay = $overtimeMinutes * $overtimeRate;
 
-                $loanDeduction = Loan::where('user_id', $employee->id)
-                    ->where('status', 'approved')
-                    ->where('balance', '>', 0)
-                    ->get()
-                    ->sum(fn($loan) => $loan->installments > 0 ? ($loan->amount / $loan->installments) : 0);
-
-                $net = max(0, $baseSalary + $overtimePay - $loanDeduction);
-
+                // C15: cicilan pinjaman dulu dihitung dari status 'approved' (tidak pernah dipakai; pinjaman berjalan = 'active')
+                // dan semua jenis pinjaman, jadi potongan di aplikasi selalu 0 / salah. Sekarang sama dengan web HR:
+                // hanya pinjaman "potong gaji" yang berjalan, sebesar cicilan bulanan (maks sisa), dicatat sebagai komponen potongan.
                 $payroll = Payrool::create([
                     'user_id'      => $employee->id,
                     'period_start' => $validated['period_start'],
                     'period_end'   => $validated['period_end'],
                     'base_salary'  => $baseSalary,
                     'allowance'    => 0,
-                    'deductions'   => $loanDeduction,
+                    'deductions'   => 0,
                     'overtime_pay' => $overtimePay,
                     'bonus'        => 0,
-                    'net_pay'      => $net,
+                    'net_pay'      => max(0, $baseSalary + $overtimePay),
                     'status'       => 'draft',
                 ]);
+                $cicilan = $this->tambahCicilanPinjaman($payroll);
+                $payroll->refresh();
 
                 $generated[] = [
-                    'payroll_id'   => $payroll->id,
-                    'user_id'      => $employee->id,
-                    'name'         => $employee->name,
-                    'base_salary'  => $baseSalary,
-                    'overtime_pay' => $overtimePay,
-                    'deductions'   => $loanDeduction,
-                    'net_pay'      => $net,
+                    'payroll_id'        => $payroll->id,
+                    'user_id'           => $employee->id,
+                    'name'              => $employee->name,
+                    'base_salary'       => $baseSalary,
+                    'overtime_pay'      => $overtimePay,
+                    'deductions'        => (float) $payroll->deductions,
+                    'net_pay'           => (float) $payroll->net_pay,
+                    'loan_installments' => $cicilan,
                 ];
             }
         });
