@@ -55,6 +55,7 @@
                     <div class="card-footer text-right"><button class="btn btn-primary">Simpan hari kerja</button></div>
                 </form>
             </div>
+            @include('pages.c16.jam-per-hari', ['aksi' => route('pondok.web.settings.workhours'), 'c' => $c])
         </div>
     </div>
 @endsection

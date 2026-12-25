@@ -238,7 +238,7 @@ class PesantrenUstadzAttendanceController extends Controller
             ], 422);
         }
 
-        $scheduledIn = $company->time_in ? Carbon::parse($today . ' ' . $company->time_in) : null;
+        $scheduledIn = \App\Support\JamKerja::waktuMasuk($company, $today); // C16 ustadz
         $lateMinutes = 0;
         if ($scheduledIn && $now->gt($scheduledIn)) {
             $lateMinutes = (int) $now->diffInMinutes($scheduledIn);
@@ -249,8 +249,8 @@ class PesantrenUstadzAttendanceController extends Controller
         $attendance->date          = $today;
         $attendance->time_in       = $now->format('H:i:s');
         $attendance->latlon_in     = $latlon;
-        $attendance->scheduled_in  = $company->time_in;
-        $attendance->scheduled_out = $company->time_out;
+        $attendance->scheduled_in  = \App\Support\JamKerja::masuk($company, $today);
+        $attendance->scheduled_out = \App\Support\JamKerja::pulang($company, $today);
         $attendance->status        = $lateMinutes > 0 ? 'late' : 'on_time';
         $attendance->late_minutes  = $lateMinutes;
         $attendance->face_verified = false;
@@ -320,7 +320,7 @@ class PesantrenUstadzAttendanceController extends Controller
             ], 422);
         }
 
-        $scheduledOut = $company->time_out ? Carbon::parse($today . ' ' . $company->time_out) : null;
+        $scheduledOut = \App\Support\JamKerja::waktuPulang($company, $today); // C16 ustadz
         $earlyLeaveMinutes = 0;
         if ($scheduledOut && $now->lt($scheduledOut)) {
             $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now);
@@ -596,8 +596,8 @@ class PesantrenUstadzAttendanceController extends Controller
         $now    = Carbon::now();
         $latlon = $validated['latitude'] . ',' . $validated['longitude'];
 
-        $scheduledIn  = $company->time_in  ? Carbon::parse($today . ' ' . $company->time_in)  : null;
-        $scheduledOut = $company->time_out ? Carbon::parse($today . ' ' . $company->time_out) : null;
+        $scheduledIn  = \App\Support\JamKerja::waktuMasuk($company, $today); // C16 tandai santri
+        $scheduledOut = \App\Support\JamKerja::waktuPulang($company, $today);
 
         $attendance = Attendance::firstOrNew([
             'company_id' => $company->id,

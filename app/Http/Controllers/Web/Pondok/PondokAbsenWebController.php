@@ -135,8 +135,8 @@ class PondokAbsenWebController extends Controller
         $foto = $this->photos->storeBase64('data:' . $file->getMimeType() . ';base64,' . base64_encode((string) file_get_contents($file->getRealPath())), 'foto');
         $tanda = 'Ditandai ustadz ' . $ustadz->name . ' lewat web (tanpa cocok wajah): ' . trim($d['alasan']);
         $latlon = $d['latitude'] . ',' . $d['longitude'];
-        $masukJadwal = $c->time_in ? Carbon::parse($hari . ' ' . $c->time_in) : null;
-        $pulangJadwal = $c->time_out ? Carbon::parse($hari . ' ' . $c->time_out) : null;
+        $masukJadwal = \App\Support\JamKerja::waktuMasuk($c, $hari); // C16 web pondok
+        $pulangJadwal = \App\Support\JamKerja::waktuPulang($c, $hari);
 
         try {
             $pesan = DB::transaction(function () use ($d, $c, $ustadz, $santri, $absen, $hari, $now, $foto, $tanda, $latlon, $masukJadwal, $pulangJadwal) {

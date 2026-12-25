@@ -171,13 +171,13 @@ class HrCompanyAttendanceController extends Controller
 
     private function getScheduledIn(?Shift $shift, Company $company, string $date): ?Carbon
     {
-        $time = $shift ? $shift->start_time : $company->time_in;
+        $time = \App\Support\JamKerja::untukShift($shift, $company, $date, 'masuk'); // C16: jam per hari
         return $time ? Carbon::parse($date . ' ' . $time) : null;
     }
 
     private function getScheduledOut(?Shift $shift, Company $company, string $date): ?Carbon
     {
-        $time = $shift ? $shift->end_time : $company->time_out;
+        $time = \App\Support\JamKerja::untukShift($shift, $company, $date, 'pulang'); // C16: jam per hari
         return $time ? Carbon::parse($date . ' ' . $time) : null;
     }
 

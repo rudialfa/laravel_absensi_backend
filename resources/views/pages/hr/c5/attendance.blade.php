@@ -35,6 +35,7 @@
             </form>
         </div>
     </div>
+    @include('pages.c16.jam-per-hari', ['aksi' => route('hr.settings.workhours.update'), 'c' => auth()->user()->company])
 @endsection
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>

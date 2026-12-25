@@ -82,14 +82,14 @@ class AttendanceRuleService
 
     public function scheduledIn(?Shift $shift, Company $company, string $date): ?Carbon
     {
-        $time = $shift ? $shift->start_time : $company->time_in;
+        $time = \App\Support\JamKerja::untukShift($shift, $company, $date, 'masuk'); // C16: jam per hari
 
         return $time ? Carbon::parse($date . ' ' . $time) : null;
     }
 
     public function scheduledOut(?Shift $shift, Company $company, string $date): ?Carbon
     {
-        $endTime = $shift ? $shift->end_time : $company->time_out;
+        $endTime = \App\Support\JamKerja::untukShift($shift, $company, $date, 'pulang'); // C16: jam per hari
         if (!$endTime) {
             return null;
         }

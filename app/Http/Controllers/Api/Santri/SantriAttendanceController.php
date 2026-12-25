@@ -613,9 +613,7 @@ class SantriAttendanceController extends Controller
         }
 
         // Hitung keterlambatan dari time_in company (pesantren tidak pakai shift)
-        $scheduledIn = $company->time_in
-            ? Carbon::parse($today . ' ' . $company->time_in)
-            : null;
+        $scheduledIn = \App\Support\JamKerja::waktuMasuk($company, $today); // C16 santri masuk
 
         $lateMinutes = 0;
         $status      = 'on_time';
@@ -642,7 +640,7 @@ class SantriAttendanceController extends Controller
                 'date'          => $today,
                 'time_in'       => $now->format('H:i:s'),
                 'scheduled_in'  => $scheduledIn?->format('H:i:s'),
-                'scheduled_out' => $company->time_out ?? null,
+                'scheduled_out' => \App\Support\JamKerja::pulang($company, $today),
                 'latlon_in'     => $request->latitude . ',' . $request->longitude,
                 'late_minutes'  => $lateMinutes,
                 'status'        => $status,
@@ -723,9 +721,7 @@ class SantriAttendanceController extends Controller
         }
 
         // Hitung pulang lebih awal dari time_out company
-        $scheduledOut = $company->time_out
-            ? Carbon::parse($today . ' ' . $company->time_out)
-            : null;
+        $scheduledOut = \App\Support\JamKerja::waktuPulang($company, $today); // C16 santri pulang
 
         $earlyLeaveMinutes = 0;
         if ($scheduledOut && $now->lt($scheduledOut)) {
