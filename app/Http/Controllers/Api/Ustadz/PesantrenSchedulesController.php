@@ -39,6 +39,24 @@ class PesantrenSchedulesController extends Controller
         return (int) $companyId;
     }
 
+    /**
+     * C14: pemilik & peserta jadwal hanya santri / ustadz pondok ini.
+     * Sebelumnya 'exists:users,id' -> ustadz bisa memasukkan akun lembaga lain (nama & data ringkasnya ikut tampil di jadwal).
+     */
+    private function orangPondok()
+    {
+        return Rule::exists('users', 'id')->where('company_id', $this->companyId())->whereIn('role', ['santri', 'ustadz']);
+    }
+
+    private function pesanOrang(): array
+    {
+        return [
+            'user_id.exists'         => 'Pemilik jadwal harus santri atau ustadz pondok ini.',
+            'participants.*.exists'  => 'Peserta harus santri atau ustadz pondok ini.',
+            'participants.*.integer' => 'Peserta tidak valid.',
+        ];
+    }
+
     // ============================================================
     // INDEX — GET /api/pesantren/schedules
     // Sejajar: HrCompanyScheduleController::index()
@@ -105,7 +123,7 @@ class PesantrenSchedulesController extends Controller
         $this->ensureUstadz();
 
         $request->validate([
-            'user_id'             => ['required', 'exists:users,id'],
+            'user_id'             => ['required', 'integer', $this->orangPondok()],
             'title'               => ['required', 'string', 'max:255'],
             'description'         => ['nullable', 'string'],
             'type'                => ['required', Rule::in(['meeting', 'task_duty', 'visit', 'training', 'other'])],
@@ -119,8 +137,8 @@ class PesantrenSchedulesController extends Controller
             'recurrence_end_date' => ['nullable', 'required_if:is_recurring,true', 'date', 'after:start_datetime'],
             'status'              => ['nullable', Rule::in(['upcoming', 'done', 'canceled'])],
             'participants'        => ['nullable', 'array'],
-            'participants.*'      => ['integer', 'exists:users,id'],
-        ]);
+            'participants.*'      => ['integer', $this->orangPondok()],
+        ], $this->pesanOrang());
 
         DB::beginTransaction();
 
@@ -164,12 +182,12 @@ class PesantrenSchedulesController extends Controller
                 'message' => 'Jadwal berhasil dibuat',
                 'data'    => $schedule->load(['user', 'creator', 'participants.user']),
             ], 201);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
+            report($e); // C14: detail hanya di log server, tidak dikirim ke pengguna
             return response()->json([
                 'status'  => false,
-                'message' => 'Gagal membuat jadwal',
-                'error'   => $e->getMessage(),
+                'message' => 'Gagal membuat jadwal. Coba lagi; bila berulang hubungi admin.',
             ], 500);
         }
     }
@@ -205,7 +223,7 @@ class PesantrenSchedulesController extends Controller
             ->findOrFail($id);
 
         $request->validate([
-            'user_id'             => ['sometimes', 'exists:users,id'],
+            'user_id'             => ['sometimes', 'integer', $this->orangPondok()],
             'title'               => ['sometimes', 'string', 'max:255'],
             'description'         => ['nullable', 'string'],
             'type'                => ['sometimes', Rule::in(['meeting', 'task_duty', 'visit', 'training', 'other'])],
@@ -218,7 +236,7 @@ class PesantrenSchedulesController extends Controller
             'recurrence_type'     => ['nullable', Rule::in(['daily', 'weekly', 'monthly'])],
             'recurrence_end_date' => ['nullable', 'date'],
             'status'              => ['sometimes', Rule::in(['upcoming', 'done', 'canceled'])],
-        ]);
+        ], $this->pesanOrang());
 
         $schedule->update($request->only([
             'user_id',
@@ -324,8 +342,8 @@ class PesantrenSchedulesController extends Controller
 
         $request->validate([
             'participants'   => ['required', 'array', 'min:1'],
-            'participants.*' => ['integer', 'exists:users,id'],
-        ]);
+            'participants.*' => ['integer', $this->orangPondok()],
+        ], $this->pesanOrang());
 
         $added   = [];
         $skipped = [];

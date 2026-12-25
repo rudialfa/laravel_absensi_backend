@@ -35,11 +35,14 @@ return [
             'key' => env('REVERB_APP_KEY'),
             'secret' => env('REVERB_APP_SECRET'),
             'app_id' => env('REVERB_APP_ID'),
+            // C14: alamat yang dipakai LARAVEL untuk mengirim siaran. Di server isi REVERB_PUBLISH_HOST=127.0.0.1,
+            // REVERB_PUBLISH_PORT=8080, REVERB_PUBLISH_SCHEME=http (langsung ke reverb, tidak lewat nginx / https publik).
+            // Kosong = sama seperti dulu (REVERB_HOST / PORT / SCHEME). Aplikasi HP & browser tetap memakai alamat publik.
             'options' => [
-                'host' => env('REVERB_HOST'),
-                'port' => env('REVERB_PORT', 443),
-                'scheme' => env('REVERB_SCHEME', 'https'),
-                'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
+                'host' => env('REVERB_PUBLISH_HOST', env('REVERB_HOST')),
+                'port' => env('REVERB_PUBLISH_PORT', env('REVERB_PORT', 443)),
+                'scheme' => env('REVERB_PUBLISH_SCHEME', env('REVERB_SCHEME', 'https')),
+                'useTLS' => env('REVERB_PUBLISH_SCHEME', env('REVERB_SCHEME', 'https')) === 'https',
             ],
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
