@@ -53,13 +53,15 @@ class HrScanController extends Controller
         $d = $request->validate([
             'phone_mode' => ['required', Rule::in(array_keys(ScanSetting::PHONE_MODES))],
             'min_out_minutes' => ['required', 'integer', 'min:1', 'max:720'],
-        ], [], ['phone_mode' => 'absen HP', 'min_out_minutes' => 'jeda masuk-pulang']);
+            'qr_mode' => ['nullable', Rule::in(array_keys(ScanSetting::QR_MODES))], // C17
+        ], [], ['phone_mode' => 'absen HP', 'min_out_minutes' => 'jeda masuk-pulang', 'qr_mode' => 'QR yang diterima']);
 
         ScanSetting::updateOrCreate(['company_id' => $company->id], [
             'enabled' => $request->boolean('enabled'),
             'kiosk_photo' => $request->boolean('kiosk_photo'),
             'phone_mode' => $d['phone_mode'],
             'min_out_minutes' => (int) $d['min_out_minutes'],
+            'qr_mode' => $d['qr_mode'] ?? (ScanSetting::untuk((int) $company->id)->qr_mode ?: 'kartu_dan_aplikasi'), // C17
             'updated_by' => $request->user()->id,
         ]);
 

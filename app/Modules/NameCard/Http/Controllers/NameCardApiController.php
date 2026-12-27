@@ -47,7 +47,8 @@ class NameCardApiController
             'status' => true,
             'message' => $design ? 'Kartu nama' : 'HR belum membuat desain kartu nama',
             'data' => [
-                'qr' => $cards->forEmployee($companyId, (int) $u->id)->token,
+                'qr' => ($kartuQr = $cards->forEmployee($companyId, (int) $u->id))->token,
+                'qr_dynamic' => \App\Services\CompanyScan\QrDinamis::info($kartuQr), // C17: QR berganti tiap 30 detik
                 'design' => $design,
                 'company' => $company,
                 'employee' => $employee,

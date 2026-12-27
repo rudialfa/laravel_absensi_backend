@@ -11,7 +11,9 @@ class ScanSetting extends Model
 
     public const PHONE_MODES = ['dinas_luar' => 'HP hanya untuk dinas luar', 'bebas' => 'HP tetap boleh untuk semua'];
 
-    public const DEFAULTS = ['enabled' => false, 'phone_mode' => 'dinas_luar', 'kiosk_photo' => true, 'min_out_minutes' => 60];
+    public const QR_MODES = ['kartu_dan_aplikasi' => 'Kartu cetak & QR aplikasi', 'hanya_aplikasi' => 'Hanya QR aplikasi (anti titip absen)']; // C17
+
+    public const DEFAULTS = ['enabled' => false, 'phone_mode' => 'dinas_luar', 'kiosk_photo' => true, 'min_out_minutes' => 60, 'qr_mode' => 'kartu_dan_aplikasi'];
 
     protected $guarded = ['id'];
 

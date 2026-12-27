@@ -40,6 +40,8 @@ class ScanService
         'langganan' => 'Langganan aplikasi perusahaan sudah berakhir.',
         'waktu_tidak_wajar' => 'Waktu scan tidak wajar. Periksa jam alat.',
         'kartu_tidak_dikenal' => 'Kartu tidak dikenal atau sudah diganti.',
+        'qr_kedaluwarsa' => 'QR aplikasi sudah kedaluwarsa. Buka ulang kartu nama di aplikasi.', // C17
+        'kartu_cetak_dimatikan' => 'Kartu cetak tidak berlaku untuk absen. Pakai QR di aplikasi.', // C17
         'karyawan_nonaktif' => 'Akun karyawan tidak aktif.',
         'baru_masuk' => 'Sudah absen masuk.',
         'sudah_pulang' => 'Sudah absen pulang.',
@@ -99,9 +101,9 @@ class ScanService
             return $this->hasil($this->catat($st, null, 'ditolak', 'waktu_tidak_wajar', $at, $ref));
         }
 
-        $kartu = $this->cards->resolve($qr, (int) $st->company_id);
-        if (! $kartu) {
-            return $this->hasil($this->catat($st, null, 'ditolak', 'kartu_tidak_dikenal', $at, $ref));
+        [$kartu, $tolak] = app(\App\Services\CompanyScan\QrDinamis::class)->periksa($qr, (int) $st->company_id, $at); // C17: QR dinamis aplikasi + kartu cetak
+        if (! $kartu || $tolak) {
+            return $this->hasil($this->catat($st, $kartu ? User::find($kartu->employee_id) : null, 'ditolak', $tolak ?? 'kartu_tidak_dikenal', $at, $ref));
         }
         $user = User::find($kartu->employee_id);
         if (! $user || ! $user->is_active || (int) $user->company_id !== (int) $st->company_id

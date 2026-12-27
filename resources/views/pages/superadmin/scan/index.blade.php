@@ -83,7 +83,7 @@
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-striped mb-0">
-                                <thead><tr><th>Perusahaan</th><th>Stasiun</th><th>Jenis</th><th>Kunci</th><th>Terakhir terhubung</th><th>Absen scan</th><th></th></tr></thead>
+                                <thead><tr><th>Perusahaan</th><th>Stasiun</th><th>Jenis</th><th>Kunci</th><th>Terhubung / kondisi alat</th><th>Absen scan</th><th></th></tr></thead>
                                 <tbody>
                                     @forelse ($stations as $st)
                                         <tr>
@@ -99,7 +99,7 @@
                                             </td>
                                             <td>{{ $st->kind === 'kiosk' ? 'Kios web' : 'Alat ' . ($st->device->code ?? '(dilepas)') }}</td>
                                             <td><code>{{ $st->key_hint }}…</code></td>
-                                            <td class="small">{{ $st->last_seen_at ? $st->last_seen_at->diffForHumans() . ' · ' . $st->last_ip : 'belum pernah' }}</td>
+                                            <td class="small">{{ $st->last_seen_at ? $st->last_seen_at->diffForHumans() . ' · ' . $st->last_ip : 'belum pernah' }}@include('pages.c17.status-alat', ['st' => $st])</td>
                                             <td>@if (in_array((int) $st->company_id, array_map('intval', $enabled)))<span class="badge badge-success">aktif</span>@else<span class="badge badge-secondary">mati</span>@endif</td>
                                             <td>
                                                 <form method="POST" action="{{ route('superadmin.scan.key', $st->id) }}" onsubmit="return confirm('Ganti kunci stasiun ini? Kunci lama langsung tidak berlaku.')">
@@ -116,6 +116,7 @@
                     </div>
                     <div class="card-footer">{{ $stations->links() }}</div>
                 </div>
+                @include('pages.c17.firmware-qr')
                 <p class="text-muted small">Pengaturan absen scan (aktif/mati, aturan absen HP, foto kios) diatur HR perusahaan di web <code>/absen-scan</code>.</p>
             </div>
         </section>

@@ -31,6 +31,7 @@ class ScanDeviceController extends Controller
             'station' => ['id' => $st->id, 'name' => $st->name, 'kind' => $st->kind],
             'company' => $st->company?->name,
             'server_time' => now()->toIso8601String(),
+            'server_ts' => now()->getTimestamp(), // C17: jam Unix untuk ESP32
             'timezone' => config('app.timezone'),
             'accepting' => $alasan === null,
             'reason' => $alasan,

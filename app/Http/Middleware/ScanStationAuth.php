@@ -20,9 +20,7 @@ class ScanStationAuth
             return response()->json(['ok' => false, 'code' => 'station_key_invalid', 'message' => 'Kunci stasiun tidak dikenal. Minta kunci baru ke HR.'], 401);
         }
 
-        if (! $st->last_seen_at || $st->last_seen_at->lt(now()->subMinute()) || $st->last_ip !== $request->ip()) {
-            $st->forceFill(['last_seen_at' => now(), 'last_ip' => $request->ip()])->saveQuietly();
-        }
+        \App\Services\CompanyScan\StatusAlat::catat($st, $request); // C17: terakhir terhubung + kondisi alat (baterai, firmware, antrean)
         $request->attributes->set('scan_station', $st);
 
         return $next($request);

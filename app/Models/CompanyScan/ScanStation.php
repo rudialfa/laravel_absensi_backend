@@ -18,7 +18,8 @@ class ScanStation extends Model
 
     protected $hidden = ['key_hash'];
 
-    protected $casts = ['is_active' => 'boolean', 'last_seen_at' => 'datetime', 'company_id' => 'integer', 'hardware_device_id' => 'integer'];
+    protected $casts = ['is_active' => 'boolean', 'last_seen_at' => 'datetime', 'company_id' => 'integer', 'hardware_device_id' => 'integer',
+        'firmware_build' => 'integer', 'battery_pct' => 'integer', 'charging' => 'boolean', 'pending_scans' => 'integer', 'rssi' => 'integer', 'status_at' => 'datetime', 'ota_at' => 'datetime']; // C17
 
     public function company(): BelongsTo
     {

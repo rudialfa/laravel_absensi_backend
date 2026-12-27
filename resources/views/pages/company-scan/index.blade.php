@@ -42,10 +42,14 @@
       @foreach (\App\Models\CompanyScan\ScanSetting::PHONE_MODES as $k => $v)<option value="{{ $k }}" @selected($setting->phone_mode === $k)>{{ $v }}</option>@endforeach
     </select></label>
     <label class="f"><span>Jeda minimal masuk → pulang (menit)</span><input type="number" name="min_out_minutes" min="1" max="720" required value="{{ $setting->min_out_minutes }}"></label>
+    <label class="f"><span>QR yang diterima</span><select name="qr_mode">{{-- C17 --}}
+      @foreach (\App\Models\CompanyScan\ScanSetting::QR_MODES as $k => $v)<option value="{{ $k }}" @selected(($setting->qr_mode ?: 'kartu_dan_aplikasi') === $k)>{{ $v }}</option>@endforeach
+    </select></label>
     <label class="f"><span>Foto di kios</span>
       <span><label><input type="checkbox" name="kiosk_photo" value="1" style="width:auto" @checked($setting->kiosk_photo)> Kios memotret karyawan saat scan (webcam)</label></span></label>
     <button class="main">Simpan pengaturan</button>
   </form>
+  <p class="hint" style="margin-top:8px">QR di aplikasi karyawan berganti tiap 30 detik (QR dinamis aplikasi). "Hanya QR aplikasi": kartu cetak tetap kartu nama, tetapi tidak bisa dipakai absen, jadi foto / fotokopi kartu orang lain ditolak.</p>
   <p class="hint" style="margin-top:8px">Selama absen scan mati, absen HP berjalan seperti biasa. "HP hanya untuk dinas luar": karyawan tetap bisa absen di HP bila izin dinas luarnya sudah disetujui.</p>
 
   <h2>Stasiun scan ({{ $stations->count() }})</h2>
@@ -53,7 +57,7 @@
     <p class="hint">Belum ada stasiun. Buat kios di bawah, lalu buka di PC/tablet kantor yang tersambung scanner USB.</p>
   @else
     <table class="nc-table">
-      <thead><tr><th>Nama</th><th>Jenis</th><th>Kunci</th><th>Terakhir terhubung</th><th></th></tr></thead>
+      <thead><tr><th>Nama</th><th>Jenis</th><th>Kunci</th><th>Terhubung / kondisi alat</th><th></th></tr></thead>
       <tbody>
       @foreach ($stations as $st)
         <tr>
@@ -67,7 +71,7 @@
           </td>
           <td>{{ $st->kind === 'kiosk' ? 'Kios web' : 'Alat ' . ($st->device->code ?? '') }}</td>
           <td><code>{{ $st->key_hint }}…</code></td>
-          <td class="sc-mut">{{ $st->last_seen_at ? $st->last_seen_at->diffForHumans() : 'belum pernah' }}</td>
+          <td class="sc-mut">{{ $st->last_seen_at ? $st->last_seen_at->diffForHumans() : 'belum pernah' }}@include('pages.c17.status-alat', ['st' => $st])</td>
           <td>
             @if ($st->kind === 'kiosk')
               <form method="post" action="{{ route('company.scan.stations.key', $st->id) }}" onsubmit="return confirm('Ganti kunci? Kios yang memakai kunci lama harus dimasukkan kunci baru.')">@csrf <button>Kunci baru</button></form>
