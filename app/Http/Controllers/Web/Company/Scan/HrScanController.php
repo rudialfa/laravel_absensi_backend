@@ -62,6 +62,7 @@ class HrScanController extends Controller
             'phone_mode' => $d['phone_mode'],
             'min_out_minutes' => (int) $d['min_out_minutes'],
             'qr_mode' => $d['qr_mode'] ?? (ScanSetting::untuk((int) $company->id)->qr_mode ?: 'kartu_dan_aplikasi'), // C17
+            'alert_enabled' => $request->boolean('alert_enabled'), // C18: peringatan alat ke HR
             'updated_by' => $request->user()->id,
         ]);
 

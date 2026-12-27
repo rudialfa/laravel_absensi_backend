@@ -45,6 +45,8 @@
     <label class="f"><span>QR yang diterima</span><select name="qr_mode">{{-- C17 --}}
       @foreach (\App\Models\CompanyScan\ScanSetting::QR_MODES as $k => $v)<option value="{{ $k }}" @selected(($setting->qr_mode ?: 'kartu_dan_aplikasi') === $k)>{{ $v }}</option>@endforeach
     </select></label>
+    <label class="f"><span>Peringatan alat</span>{{-- C18 --}}
+      <span><label><input type="checkbox" name="alert_enabled" value="1" style="width:auto" @checked($setting->alert_enabled !== false)> Kirim notifikasi ke HR bila alat offline 15 menit di jam kerja atau baterai di bawah 20%</label></span></label>
     <label class="f"><span>Foto di kios</span>
       <span><label><input type="checkbox" name="kiosk_photo" value="1" style="width:auto" @checked($setting->kiosk_photo)> Kios memotret karyawan saat scan (webcam)</label></span></label>
     <button class="main">Simpan pengaturan</button>
