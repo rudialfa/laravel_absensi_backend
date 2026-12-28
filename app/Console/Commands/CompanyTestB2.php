@@ -265,7 +265,7 @@ class CompanyTestB2 extends Command
 
         [$k] = $this->web('POST', "/superadmin/website/blog/{$a->id}/status", ['status' => 'published']);
         $a->refresh();
-        $terbit = $a->tampil() && $a->published_at && $a->published_at->diffInMinutes(now()) < 5;
+        $terbit = $a->tampil() && $a->published_at && (int) $a->published_at->diffInMinutes(now(), true) < 5;
         $this->web('POST', "/superadmin/website/blog/{$a->id}/status", ['status' => 'draft']);
         $a->refresh();
         $draf = ! $a->tampil() && $a->status === 'draft';

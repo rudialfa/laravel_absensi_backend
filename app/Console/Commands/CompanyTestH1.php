@@ -263,7 +263,7 @@ class CompanyTestH1 extends Command
         $v = $this->lembaga('UJI H1 PT Trial Software', 'company', 'software');
         $tW = app(SubscriptionService::class)->startTrial($w);
         $tV = app(SubscriptionService::class)->startTrial($v);
-        $this->cek((int) $tW->plan_id === $trialHw->id && $tW->expires_at->diffInDays($tW->started_at) === 30 && (int) $tV->plan_id !== $trialHw->id,
+        $this->cek((int) $tW->plan_id === $trialHw->id && (int) $tW->expires_at->diffInDays($tW->started_at, true) === 30 && (int) $tV->plan_id !== $trialHw->id,
             '5.2 Trial: pelanggan barcode dapat trial hardware 30 hari; pelanggan software tetap trial umum', "{$tW->plan_id}/{$tV->plan_id}");
         [$k1] = $this->api($su, 'PUT', "customers/{$s->id}/solution", ['attendance_solution' => 'barcode']);
         [$k2, $j2] = $this->api($su, 'PUT', "customers/{$y->id}/solution", ['attendance_solution' => 'barcode']);

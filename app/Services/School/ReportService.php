@@ -455,7 +455,7 @@ class ReportService
         if ($b->lt($a)) {
             throw new DomainException('Tanggal akhir harus sama atau sesudah tanggal awal.');
         }
-        if ($a->diffInDays($b) + 1 > self::MAX_HARI) {
+        if ((int) $a->diffInDays($b, true) + 1 > self::MAX_HARI) {
             throw new DomainException('Rentang laporan paling panjang ' . self::MAX_HARI . ' hari.');
         }
 

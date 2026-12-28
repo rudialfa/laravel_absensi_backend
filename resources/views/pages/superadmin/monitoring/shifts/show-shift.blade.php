@@ -14,7 +14,7 @@
         if ($overnight) {
             $end->addDay();
         }
-        $durationMin = $start->diffInMinutes($end);
+        $durationMin = (int) $start->diffInMinutes($end, true);
     @endphp
 
     <div class="main-content">

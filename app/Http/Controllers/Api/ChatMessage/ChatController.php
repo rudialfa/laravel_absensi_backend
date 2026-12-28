@@ -398,7 +398,7 @@ class ChatController extends Controller
             ], 400);
         }
 
-        if ($msg->created_at->diffInMinutes(now()) > 15) {
+        if ((int) $msg->created_at->diffInMinutes(now(), true) > 15) {
             return response()->json([
                 'success' => false,
                 'message' => 'Tidak bisa mengedit pesan lebih dari 15 menit yang lalu.',
@@ -457,7 +457,7 @@ class ChatController extends Controller
         $forEveryone = (bool) $request->input('delete_for_everyone', false);
 
         if ($forEveryone) {
-            if ($msg->created_at->diffInHours(now()) > 1) {
+            if ((int) $msg->created_at->diffInHours(now(), true) > 1) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Batas waktu hapus untuk semua sudah lewat (1 jam).',

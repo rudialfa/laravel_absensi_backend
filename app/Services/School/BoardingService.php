@@ -107,7 +107,7 @@ class BoardingService
             if ($tKembali->lte($tBerangkat)) {
                 throw new DomainException('Waktu kembali harus sesudah waktu berangkat.');
             }
-            if ($tBerangkat->diffInMinutes($tKembali) > self::MAX_HARI * 24 * 60) {
+            if ((int) $tBerangkat->diffInMinutes($tKembali, true) > self::MAX_HARI * 24 * 60) {
                 throw new DomainException('Lama izin paling lama ' . self::MAX_HARI . ' hari.');
             }
             if ($tBerangkat->lt(now()->subDays($mundur))) {
@@ -348,7 +348,7 @@ class BoardingService
                 ->first();
 
             if ($izin) {
-                $telat = $t->gt($izin->return_due_at) ? (int) min(65535, $izin->return_due_at->diffInMinutes($t)) : 0;
+                $telat = $t->gt($izin->return_due_at) ? (int) min(65535, (int) $izin->return_due_at->diffInMinutes($t, true)) : 0;
                 $izin->forceFill(['status' => 'selesai', 'in_at' => $t, 'late_minutes' => $telat])->save();
             } else {
                 $telat = $this->telatJamMalam($siswa, $tinggal, $t);
@@ -398,7 +398,7 @@ class BoardingService
         $hari = $lokal->format('H:i:s') < self::BATAS_DINI_HARI ? $lokal->copy()->subDay() : $lokal->copy();
         $batas = Carbon::parse($hari->toDateString() . ' ' . $jamMalam, $lokal->getTimezone());
 
-        return $lokal->gt($batas) ? (int) min(65535, $batas->diffInMinutes($lokal)) : 0;
+        return $lokal->gt($batas) ? (int) min(65535, (int) $batas->diffInMinutes($lokal, true)) : 0;
     }
 
     // =================================================================

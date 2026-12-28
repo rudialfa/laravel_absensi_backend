@@ -65,7 +65,7 @@ class CheckSystemMaintenance
 
         $headers = [];
         if ($until && $until->isFuture()) {
-            $headers['Retry-After'] = max(60, now()->diffInSeconds($until));
+            $headers['Retry-After'] = max(60, (int) now()->diffInSeconds($until, true));
         }
 
         if ($request->is('api/*') || $request->expectsJson()) {

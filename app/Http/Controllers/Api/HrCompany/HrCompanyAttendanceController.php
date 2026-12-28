@@ -191,7 +191,7 @@ class HrCompanyAttendanceController extends Controller
 
         if ($actualIn->lte($deadline)) return 0;
 
-        return (int) $actualIn->diffInMinutes($scheduledIn);
+        return (int) $actualIn->diffInMinutes($scheduledIn, true);
     }
 
     private function calcEarlyLeaveMinutes(?Shift $shift, Company $company, Carbon $actualOut, string $date): int
@@ -200,7 +200,7 @@ class HrCompanyAttendanceController extends Controller
         if (!$scheduledOut) return 0;
         if ($actualOut->gte($scheduledOut)) return 0;
 
-        return (int) $scheduledOut->diffInMinutes($actualOut);
+        return (int) $scheduledOut->diffInMinutes($actualOut, true);
     }
 
     private function bulanLabel(int $month): string

@@ -465,7 +465,7 @@ class LeaveRequestService
         if ($b < $a) {
             throw new DomainException('Tanggal selesai harus sama atau sesudah tanggal mulai.');
         }
-        if (Carbon::parse($a)->diffInDays(Carbon::parse($b)) + 1 > self::MAX_RANGE_DAYS) {
+        if ((int) Carbon::parse($a)->diffInDays(Carbon::parse($b), true) + 1 > self::MAX_RANGE_DAYS) {
             throw new DomainException('Rentang izin maksimal ' . self::MAX_RANGE_DAYS . ' hari.');
         }
 

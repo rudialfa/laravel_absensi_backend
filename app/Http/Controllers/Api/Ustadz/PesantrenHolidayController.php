@@ -42,7 +42,7 @@ class PesantrenHolidayController extends Controller
             'name'            => $item->name,
             'type'            => $item->type,
             'note'            => $item->note,
-            'total_days'      => $start->diffInDays($end) + 1,
+            'total_days'      => (int) $start->diffInDays($end, true) + 1,
             'is_active_today' => $today >= $item->start_date && $today <= $item->end_date,
             'created_at'      => optional($item->created_at)->toDateTimeString(),
             'updated_at'      => optional($item->updated_at)->toDateTimeString(),
@@ -220,7 +220,7 @@ class PesantrenHolidayController extends Controller
             'type'            => $item->type,
             'start_date'      => $item->start_date,
             'end_date'        => $item->end_date,
-            'total_days'      => Carbon::parse($item->start_date)->diffInDays(Carbon::parse($item->end_date)) + 1,
+            'total_days'      => (int) Carbon::parse($item->start_date)->diffInDays(Carbon::parse($item->end_date), true) + 1,
             'note'            => $item->note,
             'is_active_today' => now()->toDateString() >= $item->start_date
                 && now()->toDateString() <= $item->end_date,

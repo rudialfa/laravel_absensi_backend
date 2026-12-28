@@ -322,7 +322,7 @@ class SuperAdminSupportTicketController extends Controller
                             $t->assignedTo->name ?? '',
                             $t->public_replies_count,
                             $t->resolved_at ? \Carbon\Carbon::parse($t->resolved_at)->format('Y-m-d H:i') : '',
-                            $t->resolved_at ? round($t->created_at->diffInMinutes(\Carbon\Carbon::parse($t->resolved_at)) / 60, 1) : '',
+                            $t->resolved_at ? round((int) $t->created_at->diffInMinutes(\Carbon\Carbon::parse($t->resolved_at), true) / 60, 1) : '',
                         ], ';');
                     }
                 });

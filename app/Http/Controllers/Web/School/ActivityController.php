@@ -275,7 +275,7 @@ class ActivityController extends Controller
     private function dataRekap(Request $request): array
     {
         [$dari, $sampai] = $this->rentangDari($request);
-        if (Carbon::parse($dari)->diffInDays(Carbon::parse($sampai)) > 365) {
+        if ((int) Carbon::parse($dari)->diffInDays(Carbon::parse($sampai), true) > 365) {
             $dari = Carbon::parse($sampai)->subDays(365)->toDateString();
         }
         $k = $request->filled('kegiatan') ? SchoolActivity::findOrFail((int) $request->query('kegiatan')) : null;

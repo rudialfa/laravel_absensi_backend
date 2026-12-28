@@ -257,7 +257,7 @@ class PesantrenDailyReportController extends Controller
         if ($rentang) {
             $start = \Carbon\Carbon::createFromFormat('!Y-m-d', $request->start_date);
             $end   = \Carbon\Carbon::createFromFormat('!Y-m-d', $request->end_date);
-            if ($start->diffInDays($end) > 366) {
+            if ((int) $start->diffInDays($end, true) > 366) {
                 return response()->json(['status' => false, 'message' => 'Rentang tanggal paling lama 1 tahun.'], 422);
             }
             $month = (int) $start->month;

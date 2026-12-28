@@ -247,7 +247,7 @@ class ActivityService
             return ['hadir', 0];
         }
 
-        return ['terlambat', (int) min(65535, $mulai->diffInMinutes($lokal))];
+        return ['terlambat', (int) min(65535, (int) $mulai->diffInMinutes($lokal, true))];
     }
 
     // =================================================================

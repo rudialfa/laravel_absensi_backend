@@ -141,7 +141,7 @@ class PondokAbsenWebController extends Controller
         try {
             $pesan = DB::transaction(function () use ($d, $c, $ustadz, $santri, $absen, $hari, $now, $foto, $tanda, $latlon, $masukJadwal, $pulangJadwal) {
                 if ($d['aksi'] === 'masuk') {
-                    $telat = $masukJadwal && $now->gt($masukJadwal) ? (int) $now->diffInMinutes($masukJadwal) : 0;
+                    $telat = $masukJadwal && $now->gt($masukJadwal) ? (int) $now->diffInMinutes($masukJadwal, true) : 0;
                     $a = $absen ?? new Attendance();
                     $a->forceFill([
                         'company_id' => $c->id, 'user_id' => $santri->id, 'date' => $hari, 'marked_by' => $ustadz->id, 'in_method' => self::CARA_SANTRI,
@@ -153,7 +153,7 @@ class PondokAbsenWebController extends Controller
 
                     return "Absen masuk {$santri->name} pukul " . $now->format('H:i') . ' tercatat' . ($telat > 0 ? " (terlambat {$telat} menit)." : '.');
                 }
-                $awal = $pulangJadwal && $now->lt($pulangJadwal) ? (int) $pulangJadwal->diffInMinutes($now) : 0;
+                $awal = $pulangJadwal && $now->lt($pulangJadwal) ? (int) $pulangJadwal->diffInMinutes($now, true) : 0;
                 $absen->forceFill([
                     'time_out' => $now->format('H:i:s'), 'latlon_out' => $latlon, 'photo_out' => $foto, 'out_method' => self::CARA_SANTRI,
                     'early_leave_minutes' => $awal, 'marked_by' => $ustadz->id,

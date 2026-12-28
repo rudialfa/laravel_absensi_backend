@@ -198,7 +198,7 @@ class EmployeeShiftController extends Controller
         $start = Carbon::parse($validated['start'])->startOfDay();
         $end = Carbon::parse($validated['end'])->startOfDay();
 
-        if ($start->diffInDays($end) > 62) {
+        if ((int) $start->diffInDays($end, true) > 62) {
             return response()->json([
                 'success' => false,
                 'message' => 'Range maksimal 62 hari.',

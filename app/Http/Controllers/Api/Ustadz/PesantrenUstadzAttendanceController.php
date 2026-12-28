@@ -241,7 +241,7 @@ class PesantrenUstadzAttendanceController extends Controller
         $scheduledIn = \App\Support\JamKerja::waktuMasuk($company, $today); // C16 ustadz
         $lateMinutes = 0;
         if ($scheduledIn && $now->gt($scheduledIn)) {
-            $lateMinutes = (int) $now->diffInMinutes($scheduledIn);
+            $lateMinutes = (int) $now->diffInMinutes($scheduledIn, true);
         }
 
         $attendance->company_id    = $company->id;
@@ -323,7 +323,7 @@ class PesantrenUstadzAttendanceController extends Controller
         $scheduledOut = \App\Support\JamKerja::waktuPulang($company, $today); // C16 ustadz
         $earlyLeaveMinutes = 0;
         if ($scheduledOut && $now->lt($scheduledOut)) {
-            $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now);
+            $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now, true);
         }
 
         $attendance->time_out            = $now->format('H:i:s');
@@ -620,7 +620,7 @@ class PesantrenUstadzAttendanceController extends Controller
 
             $lateMinutes = 0;
             if ($scheduledIn && $now->gt($scheduledIn)) {
-                $lateMinutes = (int) $now->diffInMinutes($scheduledIn);
+                $lateMinutes = (int) $now->diffInMinutes($scheduledIn, true);
             }
 
             $attendance->time_in      = $now->format('H:i:s');
@@ -645,7 +645,7 @@ class PesantrenUstadzAttendanceController extends Controller
 
         $earlyLeaveMinutes = 0;
         if ($scheduledOut && $now->lt($scheduledOut)) {
-            $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now);
+            $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now, true);
         }
 
         $attendance->time_out            = $now->format('H:i:s');

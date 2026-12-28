@@ -21,7 +21,7 @@
         <div class="row"><span class="lbl">Jenis</span><span class="val">{{ $typeLabel[$leave['type']] ?? $leave['type'] }}</span></div>
         <div class="row"><span class="lbl">Tanggal Mulai</span><span class="val">{{ \Carbon\Carbon::parse($leave['start_date'])->isoFormat('D MMMM Y') }}</span></div>
         <div class="row"><span class="lbl">Tanggal Selesai</span><span class="val">{{ \Carbon\Carbon::parse($leave['end_date'])->isoFormat('D MMMM Y') }}</span></div>
-        <div class="row"><span class="lbl">Durasi</span><span class="val">{{ \Carbon\Carbon::parse($leave['start_date'])->diffInDays(\Carbon\Carbon::parse($leave['end_date'])) + 1 }} hari</span></div>
+        <div class="row"><span class="lbl">Durasi</span><span class="val">{{ (int) \Carbon\Carbon::parse($leave['start_date'])->diffInDays(\Carbon\Carbon::parse($leave['end_date']), true) + 1 }} hari</span></div>
         <div class="row"><span class="lbl">Status</span><span class="val">
             @if($leave['status']==='pending') <span class="badge badge-warning">Pending</span>
             @elseif($leave['status']==='approved') <span class="badge badge-success">Approved</span>

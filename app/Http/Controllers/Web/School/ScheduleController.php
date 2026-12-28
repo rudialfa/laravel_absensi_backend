@@ -257,7 +257,7 @@ class ScheduleController extends Controller
     {
         $tab = array_key_exists((string) $request->query('tab'), self::TAB_JURNAL) ? (string) $request->query('tab') : 'jurnal';
         [$dari, $sampai] = $this->rentangDari($request);
-        if (Carbon::parse($dari)->diffInDays(Carbon::parse($sampai)) > 91) {
+        if ((int) Carbon::parse($dari)->diffInDays(Carbon::parse($sampai), true) > 91) {
             $dari = Carbon::parse($sampai)->subDays(91)->toDateString();
         }
         $kelas = $request->filled('kelas') ? SchoolClass::findOrFail((int) $request->query('kelas')) : null;

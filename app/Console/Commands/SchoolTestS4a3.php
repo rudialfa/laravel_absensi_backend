@@ -84,7 +84,12 @@ class SchoolTestS4a3 extends Command
         $sebelum = $this->hitungData();
         $konfigCache = [config('cache.default'), config('cache.limiter')];
         config(['cache.default' => 'array', 'cache.limiter' => 'array']);
-        app()->forgetInstance(\Illuminate\Cache\RateLimiter::class);
+        // C21b: cache pembatas diganti lewat refleksi (batas bernama seperti "api" tetap terdaftar; Laravel 12 menolak batas yang hilang)
+        $pembatas = app(\Illuminate\Cache\RateLimiter::class);
+        $laci = new \ReflectionProperty($pembatas, 'cache');
+        $laci->setAccessible(true);
+        $cacheAsli = $laci->getValue($pembatas);
+        $laci->setValue($pembatas, Cache::store('array'));
 
         DB::beginTransaction();
         try {
@@ -99,7 +104,7 @@ class SchoolTestS4a3 extends Command
             Carbon::setTestNow();
             app('auth')->forgetGuards();
             config(['cache.default' => $konfigCache[0], 'cache.limiter' => $konfigCache[1]]);
-            app()->forgetInstance(\Illuminate\Cache\RateLimiter::class);
+            $laci->setValue($pembatas, $cacheAsli);
             foreach ($this->fileUji as $f) {
                 if (is_file($f)) {
                     @unlink($f);

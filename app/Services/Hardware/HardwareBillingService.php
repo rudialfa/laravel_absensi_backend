@@ -56,7 +56,7 @@ class HardwareBillingService
                 $mulai = $a->billed_until && $a->billed_until->gt($hariIni) ? $a->billed_until->copy() : $hariIni->copy();
                 $gratis = 0;
                 if ($a->free_until && $a->free_until->gt($mulai)) {
-                    $gratis = (int) ceil($mulai->floatDiffInMonths($a->free_until));
+                    $gratis = (int) ceil($mulai->diffInMonths($a->free_until, true));
                 }
                 $bayar = max(0, $bulanPaket - $gratis);
                 if ($bayar > 0) {

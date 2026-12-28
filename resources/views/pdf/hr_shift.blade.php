@@ -174,7 +174,7 @@
                         $end =
                             \Carbon\Carbon::createFromFormat('H:i:s', $s->end_time) ?:
                             \Carbon\Carbon::createFromFormat('H:i', $s->end_time);
-                        $diffMins = $start->diffInMinutes($end);
+                        $diffMins = (int) $start->diffInMinutes($end, true);
                         if ($diffMins < 0) {
                             $diffMins += 24 * 60;
                         }

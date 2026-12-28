@@ -199,7 +199,7 @@ class ScanService
         }
 
         if (! $att->time_out) {
-            if ($jamMasuk->diffInMinutes($at, true) < $setelan->min_out_minutes) {
+            if ((int) $jamMasuk->diffInMinutes($at, true) < $setelan->min_out_minutes) {
                 return $this->catat($st, $user, 'ulang', 'baru_masuk', $at, $ref, $att);
             }
         } else {

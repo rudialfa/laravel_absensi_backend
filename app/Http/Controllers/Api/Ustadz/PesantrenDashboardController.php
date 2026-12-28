@@ -166,7 +166,7 @@ class PesantrenDashboardController extends Controller
                     $berikutnya = [
                         'nama'  => $label[$i],
                         'waktu' => $prayer->$key,
-                        'sisa_menit' => $now->diffInMinutes($waktuSholat),
+                        'sisa_menit' => (int) $now->diffInMinutes($waktuSholat, true),
                     ];
                     break;
                 }
@@ -406,7 +406,7 @@ class PesantrenDashboardController extends Controller
             'total_hadir'      => $totalHadir,
             'total_mutabaah'   => $totalMutabaah,
             'rata_hadir_harian' => $totalSantri > 0
-                ? round($totalHadir / max($endDate->diffInDays($startDate) + 1, 1), 1)
+                ? round($totalHadir / max((int) $endDate->diffInDays($startDate, true) + 1, 1), 1)
                 : 0,
             'top_izin'         => $topIzin,
             'santri_terbaik'   => $santriTerbaik,

@@ -99,7 +99,7 @@ class PesantrenAnalyticsController extends Controller
         $totalIzin      = $permissions->count();
  
         // ── Per-hari breakdown ──
-        $hariDalamBulan = $start->diffInDays($end) + 1;
+        $hariDalamBulan = (int) $start->diffInDays($end, true) + 1;
         $perHari        = [];
         $cursor         = $start->copy();
  
@@ -290,7 +290,7 @@ class PesantrenAnalyticsController extends Controller
         $start = Carbon::parse($validated['start'])->toDateString();
         $end   = Carbon::parse($validated['end'])->toDateString();
  
-        if (Carbon::parse($start)->diffInDays(Carbon::parse($end)) > 93) {
+        if ((int) Carbon::parse($start)->diffInDays(Carbon::parse($end), true) > 93) {
             return response()->json([
                 'status'  => false,
                 'message' => 'Range maksimal 93 hari.',

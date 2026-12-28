@@ -75,7 +75,7 @@ class HrCompanyAnalyticsController extends Controller
         $totalLembur    = $attendances->sum('overtime_minutes');
 
         // ── Per-hari breakdown ──
-        $hariKerja = $start->diffInDays($end) + 1;
+        $hariKerja = (int) $start->diffInDays($end, true) + 1;
         $perHari = [];
         $cursor = $start->copy();
         while ($cursor->lte($end)) {
@@ -258,7 +258,7 @@ class HrCompanyAnalyticsController extends Controller
         $start = Carbon::parse($validated['start'])->toDateString();
         $end   = Carbon::parse($validated['end'])->toDateString();
 
-        if (Carbon::parse($start)->diffInDays(Carbon::parse($end)) > 93) {
+        if ((int) Carbon::parse($start)->diffInDays(Carbon::parse($end), true) > 93) {
             return response()->json(['success' => false, 'message' => 'Range maksimal 93 hari.'], 422);
         }
 

@@ -99,7 +99,7 @@ class HrCompanyPermissionController extends Controller
             'date_permission' => $p->date_permission?->toDateString(),
             'end_date'        => $p->end_date?->toDateString(),
             'total_days'      => $p->date_permission
-                ? $p->date_permission->diffInDays($p->end_date ?? $p->date_permission, true) + 1
+                ? (int) $p->date_permission->diffInDays($p->end_date ?? $p->date_permission, true) + 1
                 : 1,
             'start_time'      => $p->start_time ? substr($p->start_time, 0, 5) : null,
             'end_time'        => $p->end_time ? substr($p->end_time, 0, 5) : null,

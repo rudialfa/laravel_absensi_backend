@@ -67,7 +67,7 @@ class PeringatanAlat
         // ---------- online / offline ----------
         $offline = $st->last_seen_at->lt($sekarang->copy()->subMinutes(self::OFFLINE_MENIT));
         if (! $offline && $st->alert_offline_at) {
-            $menit = (int) $st->alert_offline_at->diffInMinutes($st->last_seen_at) + self::OFFLINE_MENIT;
+            $menit = (int) $st->alert_offline_at->diffInMinutes($st->last_seen_at, true) + self::OFFLINE_MENIT;
             $this->kirim($st, true, 'scan_device.online', '✅ Alat scan online lagi',
                 "Stasiun {$st->name} tersambung kembali pukul " . $st->last_seen_at->copy()->timezone(config('app.timezone'))->format('H:i') . " (sekitar {$menit} menit offline).");
             $isi['alert_offline_at'] = null;

@@ -46,7 +46,7 @@
                         <td>{{ $typeLabel[$l['type']] ?? $l['type'] }}</td>
                         <td>{{ \Carbon\Carbon::parse($l['start_date'])->isoFormat('D MMM Y') }}</td>
                         <td>{{ \Carbon\Carbon::parse($l['end_date'])->isoFormat('D MMM Y') }}</td>
-                        <td>{{ \Carbon\Carbon::parse($l['start_date'])->diffInDays(\Carbon\Carbon::parse($l['end_date'])) + 1 }} hari</td>
+                        <td>{{ (int) \Carbon\Carbon::parse($l['start_date'])->diffInDays(\Carbon\Carbon::parse($l['end_date']), true) + 1 }} hari</td>
                         <td>
                             @if($l['status']==='pending') <span class="badge badge-warning">Pending</span>
                             @elseif($l['status']==='approved') <span class="badge badge-success">Approved</span>

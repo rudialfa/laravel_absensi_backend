@@ -201,7 +201,7 @@ class SchoolPointController extends Controller
             'from' => 'required|date_format:Y-m-d',
             'to'   => 'required|date_format:Y-m-d|after_or_equal:from',
         ]);
-        if (Carbon::parse($data['from'])->diffInDays(Carbon::parse($data['to'])) > 91) {
+        if ((int) Carbon::parse($data['from'])->diffInDays(Carbon::parse($data['to']), true) > 91) {
             return $this->gagal('Rentang sinkron paling panjang 92 hari.');
         }
         $hasil = $this->poin->sinkron($this->lembagaId(), $data['from'], $data['to']);

@@ -8,7 +8,7 @@
         [$start, $end, $time] = $Ctrl::periodOf($tab, $item);
         $fileUrl = $file ? (str_starts_with($file, 'http') ? $file : asset($file)) : null;
         $isImage = $file && preg_match('/\.(jpe?g|png|webp|gif)$/i', $file);
-        $days = $start ? \Carbon\Carbon::parse($start)->diffInDays(\Carbon\Carbon::parse($end ?: $start)) + 1 : null;
+        $days = $start ? (int) \Carbon\Carbon::parse($start)->diffInDays(\Carbon\Carbon::parse($end ?: $start), true) + 1 : null;
         $attStatus = \App\Http\Controllers\Web\SuperAdmin\Monitoring\SuperAdminAttendanceController::STATUSES;
     @endphp
 

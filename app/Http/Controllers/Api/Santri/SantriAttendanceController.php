@@ -293,7 +293,7 @@ class SantriAttendanceController extends Controller
 
     //     $earlyLeaveMinutes = 0;
     //     if ($scheduledOut && $now->lt($scheduledOut)) {
-    //         $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now);
+    //         $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now, true);
     //     }
 
     //     $attendance->time_out            = $now->format('H:i:s');
@@ -620,7 +620,7 @@ class SantriAttendanceController extends Controller
 
         if ($scheduledIn) {
             if ($now->gt($scheduledIn)) {
-                $lateMinutes = (int) $scheduledIn->diffInMinutes($now);
+                $lateMinutes = (int) $scheduledIn->diffInMinutes($now, true);
                 $status      = $lateMinutes > 0 ? 'late' : 'on_time';
             }
         }
@@ -725,7 +725,7 @@ class SantriAttendanceController extends Controller
 
         $earlyLeaveMinutes = 0;
         if ($scheduledOut && $now->lt($scheduledOut)) {
-            $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now);
+            $earlyLeaveMinutes = (int) $scheduledOut->diffInMinutes($now, true);
         }
 
         $attendance->time_out            = $now->format('H:i:s');

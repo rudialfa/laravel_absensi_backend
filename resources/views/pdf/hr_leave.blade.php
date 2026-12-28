@@ -213,7 +213,7 @@
                     // Hitung hari
                     try {
                         $days =
-                            \Carbon\Carbon::parse($l->start_date)->diffInDays(\Carbon\Carbon::parse($l->end_date)) + 1;
+                            (int) \Carbon\Carbon::parse($l->start_date)->diffInDays(\Carbon\Carbon::parse($l->end_date), true) + 1;
                     } catch (\Throwable $e) {
                         $days = '-';
                     }

@@ -50,13 +50,13 @@ class LaporanHarianRentang
         if ($dari->gt($sampai)) {
             [$dari, $sampai] = [$sampai, $dari];
         }
-        if ($dari->diffInDays($sampai) + 1 > self::MAKS_HARI) {
+        if ((int) $dari->diffInDays($sampai, true) + 1 > self::MAKS_HARI) {
             $sampai = $dari->copy()->addDays(self::MAKS_HARI - 1);
             $pesan = 'Rentang paling lama ' . self::MAKS_HARI . ' hari (±3 bulan). Tanggal akhir disesuaikan menjadi ' . $sampai->translatedFormat('d F Y') . '.';
         }
 
         return ['dari' => $dari->startOfDay(), 'sampai' => $sampai->startOfDay(), 'satu' => $dari->isSameDay($sampai), 'pesan' => $pesan,
-            'hari' => (int) $dari->diffInDays($sampai) + 1];
+            'hari' => (int) $dari->diffInDays($sampai, true) + 1];
     }
 
     public static function status(Request $request): string

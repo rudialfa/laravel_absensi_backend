@@ -233,7 +233,7 @@ class SuperAdminAttendanceController extends Controller
         }
 
         // Batasi maksimal 1 tahun supaya query tetap ringan
-        if ($from->diffInDays($to) > 366) {
+        if ((int) $from->diffInDays($to, true) > 366) {
             $from = $to->copy()->subYear()->startOfDay();
         }
 
