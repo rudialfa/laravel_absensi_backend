@@ -32,6 +32,7 @@ class ScanDeviceController extends Controller
             'company' => $st->company?->name,
             'server_time' => now()->toIso8601String(),
             'server_ts' => now()->getTimestamp(), // C17: jam Unix untuk ESP32
+            'device' => ['lamp' => $st->lamp_mode ?: 'mati'], // C19: lampu flash alat (mati/redup/terang)
             'timezone' => config('app.timezone'),
             'accepting' => $alasan === null,
             'reason' => $alasan,

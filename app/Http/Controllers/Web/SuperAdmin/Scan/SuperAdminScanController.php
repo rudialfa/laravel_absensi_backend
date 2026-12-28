@@ -65,7 +65,8 @@ class SuperAdminScanController extends Controller
     {
         $st = ScanStation::findOrFail($id);
         $d = $request->validate(['name' => ['required', 'string', 'max:100']], [], ['name' => 'nama stasiun']);
-        $st->forceFill(['name' => trim($d['name']), 'is_active' => $request->boolean('is_active')])->save();
+        $st->forceFill(['name' => trim($d['name']), 'is_active' => $request->boolean('is_active'),
+            'lamp_mode' => $st->kind === 'device' ? \App\Support\LampuAlat::rapikan($request->input('lamp_mode'), $st->lamp_mode) : ($st->lamp_mode ?: 'mati')])->save(); // C19
 
         return back()->with('success', "Stasiun {$st->name} disimpan.");
     }

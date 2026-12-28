@@ -186,6 +186,7 @@ return [
         App\Providers\JamKerjaC16ServiceProvider::class, // C16
         App\Providers\CompanyScanC17ServiceProvider::class, // C17
         App\Providers\CompanyScanC18ServiceProvider::class, // C18
+        App\Providers\CompanyScanC19ServiceProvider::class, // C19
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,

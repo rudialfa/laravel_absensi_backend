@@ -92,7 +92,8 @@ class HrScanController extends Controller
     {
         $st = $this->station($request, $station);
         $d = $request->validate(['name' => ['required', 'string', 'max:100']], [], ['name' => 'nama stasiun']);
-        $st->forceFill(['name' => trim($d['name']), 'is_active' => $request->boolean('is_active')])->save();
+        $st->forceFill(['name' => trim($d['name']), 'is_active' => $request->boolean('is_active'),
+            'lamp_mode' => $st->kind === 'device' ? \App\Support\LampuAlat::rapikan($request->input('lamp_mode'), $st->lamp_mode) : ($st->lamp_mode ?: 'mati')])->save(); // C19
 
         return redirect()->route('company.scan.index')->with('nc_ok', "Stasiun {$st->name} disimpan" . ($st->is_active ? '.' : ' (nonaktif).'));
     }

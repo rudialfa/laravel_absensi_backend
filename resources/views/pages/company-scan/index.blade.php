@@ -68,6 +68,7 @@
               @csrf @method('PUT')
               <input type="text" name="name" value="{{ $st->name }}" maxlength="100" required style="width:180px">
               <label><input type="checkbox" name="is_active" value="1" style="width:auto" @checked($st->is_active)> aktif</label>
+              @if ($st->kind === 'device')<select name="lamp_mode" style="width:auto" title="Lampu flash alat">{{-- C19 --}}@foreach (\App\Support\LampuAlat::MODES as $k => $v)<option value="{{ $k }}" @selected(($st->lamp_mode ?: 'mati') === $k)>Lampu: {{ $v }}</option>@endforeach</select>@endif
               <button>Simpan</button>
             </form>
           </td>

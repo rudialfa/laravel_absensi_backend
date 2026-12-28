@@ -9,6 +9,9 @@
         @if ($st->firmware_build)
             · firmware {{ $st->firmware_version ?: '-' }} (build {{ $st->firmware_build }})
         @endif
+        @if (($st->lamp_mode ?? 'mati') !== 'mati')
+            · lampu {{ $st->lamp_mode }}
+        @endif
         @if ($st->pending_scans)
             · <span style="color:#b9770e">antre {{ $st->pending_scans }} scan</span>
         @endif

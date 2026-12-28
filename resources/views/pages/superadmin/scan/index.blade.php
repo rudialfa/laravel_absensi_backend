@@ -94,6 +94,7 @@
                                                     @method('PUT')
                                                     <input type="text" name="name" value="{{ $st->name }}" class="form-control form-control-sm mr-1" maxlength="100" required style="width:150px">
                                                     <label class="mr-1 mb-0"><input type="checkbox" name="is_active" value="1" @checked($st->is_active)>&nbsp;aktif</label>
+                                                    @if ($st->kind === 'device')<select name="lamp_mode" class="form-control form-control-sm mr-1" title="Lampu flash alat">{{-- C19 --}}@foreach (\App\Support\LampuAlat::MODES as $k => $v)<option value="{{ $k }}" @selected(($st->lamp_mode ?: 'mati') === $k)>Lampu {{ strtolower(strtok($v, ' ')) }}</option>@endforeach</select>@endif
                                                     <button class="btn btn-sm btn-outline-primary">Simpan</button>
                                                 </form>
                                             </td>
