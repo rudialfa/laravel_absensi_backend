@@ -107,6 +107,8 @@ class HrScanApiController extends Controller
             'ota_at' => $st->ota_at?->toIso8601String(),
             'alert_offline' => $st->alert_offline_at !== null,
             'alert_battery' => $st->alert_battery_at !== null,
+            'setup_pending' => \App\Services\CompanyScan\KlaimAlat::menunggu($st), // C20
+            'claimed_at' => $st->claimed_at?->toIso8601String(),
         ];
     }
 }

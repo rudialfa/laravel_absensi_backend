@@ -188,6 +188,7 @@ return [
         App\Providers\CompanyScanC18ServiceProvider::class, // C18
         App\Providers\CompanyScanC19ServiceProvider::class, // C19
         App\Providers\FaceReadinessC19bServiceProvider::class, // C19b
+        App\Providers\CompanyScanC20ServiceProvider::class, // C20
         App\Providers\FortifyServiceProvider::class,
         App\Providers\SchoolServiceProvider::class,
         App\Providers\HardwareServiceProvider::class,
