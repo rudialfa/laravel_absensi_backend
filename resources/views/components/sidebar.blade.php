@@ -61,6 +61,7 @@
             // H3: absen scan QR kartu nama
             'Absen Scan' => [
                 ['route' => 'superadmin.scan.index', 'active' => 'superadmin.scan.*', 'icon' => 'fa-qrcode', 'label' => 'Stasiun Scan'],
+            ['route' => 'superadmin.face.index', 'active' => 'superadmin.face.*', 'icon' => 'fa-user-check', 'label' => 'Kesiapan Wajah'],
             ],
 
             'Monitoring Data Tenant' => [
